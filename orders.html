@@ -572,7 +572,13 @@ textarea{resize:vertical;min-height:50px}
   <div class="edit-box">
     <h3>Edit order</h3>
     <label>Customer name</label><input type="text" id="editName" placeholder="Nana">
-    <label>Phone / WhatsApp</label><input type="tel" id="editPhone" placeholder="+601X-XXXXXXX">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:4px;">
+      <label style="margin:0;">Phone / WhatsApp</label>
+      <a id="btnOpenWaEdit" href="#" target="_blank" rel="noopener" style="display:none;color:#25D366;font-size:12px;font-weight:700;text-decoration:none;padding:2px 8px;background:rgba(37,211,102,0.12);border-radius:6px;border:1px solid rgba(37,211,102,0.3);">💬 Masuk WhatsApp →</a>
+    </div>
+    <input type="text" id="editPhone" placeholder="+601X-XXXXXXX">
+    <label for="editWaId" style="margin-top:10px;">WhatsApp ID / Username (Pilihan)</label>
+    <input type="text" id="editWaId" placeholder="@username / WhatsApp ID">
     <label>Order Source / Saluran</label>
     <div class="radio-group" id="editSourceGroup"><label class="checked"><input type="radio" name="editSource" value="website" checked> 🌐 Website</label><label><input type="radio" name="editSource" value="direct"> 📞 WhatsApp / Direct</label></div>
     <label>Items</label>
@@ -792,7 +798,13 @@ textarea{resize:vertical;min-height:50px}
           <input type="text" id="custName" placeholder="Nana" required autocomplete="off">
           <div class="name-suggest" id="nameSuggest"></div>
         </div>
-        <label for="custPhone">Phone / WhatsApp</label><input type="tel" id="custPhone" placeholder="+601X-XXXXXXX" required>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:4px;">
+          <label for="custPhone" style="margin:0;">Phone / WhatsApp</label>
+          <a id="btnOpenWaEntry" href="#" target="_blank" rel="noopener" style="display:none;color:#25D366;font-size:12px;font-weight:700;text-decoration:none;padding:2px 8px;background:rgba(37,211,102,0.12);border-radius:6px;border:1px solid rgba(37,211,102,0.3);">💬 Masuk WhatsApp →</a>
+        </div>
+        <input type="text" id="custPhone" placeholder="+601X-XXXXXXX / No Telefon" required>
+        <label for="custWaId" style="margin-top:10px;">WhatsApp ID / Username (Pilihan)</label>
+        <input type="text" id="custWaId" placeholder="@username / WhatsApp ID (contoh: @nana_99)">
         <label>Items</label>
         <div class="item-row"><div><div class="item-name">Signature</div><div class="item-price-row"><button type="button" class="price-pill-btn" data-form="entry" data-item="signature" id="entry-price-pill-signature" title="Tap to change price"><span class="ppb-text">RM8.00</span> <span class="ppb-icon">✏️ Edit</span></button> <span class="item-subdesc" style="font-size:12px;color:var(--text-mute);">- 5 pieces</span></div></div><div class="stepper"><button type="button" data-item="signature" data-delta="-1">-</button><span id="qty-signature">0</span><button type="button" data-item="signature" data-delta="1">+</button></div></div>
         <div class="item-row"><div><div class="item-name">Beef</div><div class="item-price-row"><button type="button" class="price-pill-btn" data-form="entry" data-item="beef" id="entry-price-pill-beef" title="Tap to change price"><span class="ppb-text">RM14.00</span> <span class="ppb-icon">✏️ Edit</span></button> <span class="item-subdesc" style="font-size:12px;color:var(--text-mute);">- 2 pieces</span></div></div><div class="stepper"><button type="button" data-item="beef" data-delta="-1">-</button><span id="qty-beef">0</span><button type="button" data-item="beef" data-delta="1">+</button></div></div>
@@ -1699,6 +1711,8 @@ function resetOrderForm(){
   document.getElementById("pickupTime").value = "";
   const pasteWrap = document.getElementById("pasteOrderWrap"); if(pasteWrap) pasteWrap.style.display = "none";
   const tBtn = document.getElementById("togglePasteBtn"); if(tBtn) tBtn.textContent = "+ Paste Message";
+  if(document.getElementById("custWaId")) document.getElementById("custWaId").value = "";
+  if(document.getElementById("btnOpenWaEntry")) document.getElementById("btnOpenWaEntry").style.display = "none";
   updateTotal(); clearError(); closeNameSuggest();
 }
 document.querySelectorAll('input[name="fulfil"]').forEach(r=>{r.addEventListener("change",()=>{document.querySelectorAll("#fulfilGroup label").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));document.getElementById("addressField").style.display=r.value==="delivery"&&r.checked?"block":"none";updateTotal();});});
@@ -1706,6 +1720,40 @@ document.getElementById("deliveryCost").addEventListener("input",updateTotal);
 document.querySelectorAll('input[name="payment"]').forEach(r=>{r.addEventListener("change",()=>{document.querySelectorAll("#paymentGroup label").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));});});
 document.querySelectorAll('input[name="orderSource"]').forEach(r=>{r.addEventListener("change",()=>{document.querySelectorAll("#sourceGroup label").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));});});
 document.getElementById("clearBtn").addEventListener("click",resetOrderForm);
+
+/* ── WhatsApp ID & Direct Link Helpers ── */
+function updateWaOpenBtn(phoneVal, waIdVal, btnEl){
+  if(!btnEl) return;
+  let target = (phoneVal || "").trim();
+  let digits = target.replace(/\D/g, "");
+  if(!digits && waIdVal){
+    let waDigits = waIdVal.trim().replace(/\D/g, "");
+    if(waDigits.length >= 8) digits = waDigits;
+  }
+  if(digits.length >= 8){
+    if(digits.startsWith("0")) digits = "6" + digits;
+    else if(!digits.startsWith("60") && digits.length <= 11) digits = "60" + digits;
+    btnEl.href = "https://wa.me/" + digits;
+    btnEl.style.display = "inline-flex";
+    btnEl.title = "Masuk WhatsApp: +" + digits;
+  } else {
+    btnEl.style.display = "none";
+  }
+}
+function updateEntryWaLink(){
+  const p = document.getElementById("custPhone") ? document.getElementById("custPhone").value : "";
+  const w = document.getElementById("custWaId") ? document.getElementById("custWaId").value : "";
+  updateWaOpenBtn(p, w, document.getElementById("btnOpenWaEntry"));
+}
+function updateEditWaLink(){
+  const p = document.getElementById("editPhone") ? document.getElementById("editPhone").value : "";
+  const w = document.getElementById("editWaId") ? document.getElementById("editWaId").value : "";
+  updateWaOpenBtn(p, w, document.getElementById("btnOpenWaEdit"));
+}
+const _cpEl = document.getElementById("custPhone"); if(_cpEl) _cpEl.addEventListener("input", updateEntryWaLink);
+const _cwEl = document.getElementById("custWaId"); if(_cwEl) _cwEl.addEventListener("input", updateEntryWaLink);
+const _epEl = document.getElementById("editPhone"); if(_epEl) _epEl.addEventListener("input", updateEditWaLink);
+const _ewEl = document.getElementById("editWaId"); if(_ewEl) _ewEl.addEventListener("input", updateEditWaLink);
 
 /* ── Quick WhatsApp / Website Order Auto-Fill ── */
 const togglePasteBtn=document.getElementById("togglePasteBtn");
@@ -1740,6 +1788,12 @@ function parseAndFillOrder(txt){
     if(rawP.startsWith("60"))rawP="+"+rawP;
     else if(rawP.startsWith("0"))rawP="+6"+rawP;
     document.getElementById("custPhone").value=rawP;
+    updateEntryWaLink();
+  }
+  const waMatch = txt.match(/(?:WhatsApp\s*ID|WA\s*ID|ID\s*WhatsApp|WA\s*Username|Watsap\s*ID):\s*([^\n\r]+)/i);
+  if(waMatch && document.getElementById("custWaId")){
+    document.getElementById("custWaId").value = waMatch[1].trim();
+    updateEntryWaLink();
   }
 
   let notesExtra=[];
@@ -1798,13 +1852,14 @@ function closeNameSuggest(){nameSuggestEl.classList.remove("open");nameSuggestEl
 nameInputEl.addEventListener("input",()=>{const q=nameInputEl.value.trim().toLowerCase();if(!q){closeNameSuggest();return;}const matches=[...customerDirectory.values()].filter(c=>c.name.toLowerCase().includes(q)).slice(0,6);if(!matches.length){closeNameSuggest();return;}nameSuggestItems=matches;nameSuggestEl.innerHTML=matches.map((c,i)=>'<div class="name-suggest-item" data-idx="'+i+'"><span>'+esc(c.name)+'</span><span class="nsi-phone">'+esc(c.phone)+'</span></div>').join("");nameSuggestEl.classList.add("open");});
 nameInputEl.addEventListener("blur",()=>{setTimeout(closeNameSuggest,150);});
 nameSuggestEl.addEventListener("mousedown",e=>{const item=e.target.closest(".name-suggest-item");if(!item)return;const c=nameSuggestItems[Number(item.dataset.idx)];if(c)selectCustomerSuggestion(c);});
-async function selectCustomerSuggestion(c){nameInputEl.value=c.name;document.getElementById("custPhone").value=c.phone;closeNameSuggest();if(c.fulfilment==="delivery"&&c.address){const useSame=await showConfirm("Use same delivery address?","Last delivery: "+c.address);document.querySelectorAll('input[name="fulfil"]').forEach(r=>{r.checked=r.value==="delivery";});document.querySelectorAll("#fulfilGroup label").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));document.getElementById("addressField").style.display="block";if(useSame){document.getElementById("custAddress").value=c.address;if(c.deliveryCost)document.getElementById("deliveryCost").value=c.deliveryCost;updateTotal();}else{document.getElementById("custAddress").value="";document.getElementById("custAddress").focus();}}}
+async function selectCustomerSuggestion(c){nameInputEl.value=c.name;document.getElementById("custPhone").value=c.phone;if(document.getElementById("custWaId"))document.getElementById("custWaId").value=c.whatsappId||"";updateEntryWaLink();closeNameSuggest();if(c.fulfilment==="delivery"&&c.address){const useSame=await showConfirm("Use same delivery address?","Last delivery: "+c.address);document.querySelectorAll('input[name="fulfil"]').forEach(r=>{r.checked=r.value==="delivery";});document.querySelectorAll("#fulfilGroup label").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));document.getElementById("addressField").style.display="block";if(useSame){document.getElementById("custAddress").value=c.address;if(c.deliveryCost)document.getElementById("deliveryCost").value=c.deliveryCost;updateTotal();}else{document.getElementById("custAddress").value="";document.getElementById("custAddress").focus();}}}
 function showError(msg){const el=document.getElementById("formError");el.textContent=msg;el.style.display="block";}
 function clearError(){document.getElementById("formError").style.display="none";}
 document.getElementById("orderForm").addEventListener("submit",async e=>{
   e.preventDefault();clearError();
   const name=document.getElementById("custName").value.trim(),
         phone=document.getElementById("custPhone").value.trim(),
+        whatsappId=(document.getElementById("custWaId")?document.getElementById("custWaId").value.trim():""),
         orderSource=(document.querySelector('input[name="orderSource"]:checked')?document.querySelector('input[name="orderSource"]:checked').value:"website"),
         fulfil=document.querySelector('input[name="fulfil"]:checked').value,
         address=document.getElementById("custAddress").value.trim(),
@@ -1831,6 +1886,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
     await ordersRef.add({
       customerName:name,
       phone,
+      whatsappId,
       source:orderSource,
       items,
       fulfilment:fulfil,
@@ -1887,6 +1943,8 @@ function openEdit(order){
   });
   document.getElementById("editName").value=order.customerName||"";
   document.getElementById("editPhone").value=order.phone||"";
+  if(document.getElementById("editWaId")) document.getElementById("editWaId").value=order.whatsappId||"";
+  updateEditWaLink();
   document.getElementById("edit-qty-signature").textContent=editQty.signature;
   document.getElementById("edit-qty-beef").textContent=editQty.beef;
   const bndEl=document.getElementById("edit-qty-bundle");if(bndEl)bndEl.textContent=editQty.bundle;
@@ -1925,6 +1983,7 @@ document.getElementById("editSave").addEventListener("click",async()=>{
   const o=allOrders.find(x=>x.id===editOrderId);
   const name=document.getElementById("editName").value.trim(),
         phone=document.getElementById("editPhone").value.trim(),
+        whatsappId=(document.getElementById("editWaId")?document.getElementById("editWaId").value.trim():""),
         orderSource=(document.querySelector('input[name="editSource"]:checked')?document.querySelector('input[name="editSource"]:checked').value:"website"),
         fulfil=document.querySelector('input[name="editFulfil"]:checked').value,
         address=document.getElementById("editAddress").value.trim(),
@@ -1949,6 +2008,7 @@ document.getElementById("editSave").addEventListener("click",async()=>{
     await ordersRef.doc(editOrderId).update({
       customerName:name,
       phone,
+      whatsappId,
       source:orderSource,
       items,
       fulfilment:fulfil,
@@ -2659,9 +2719,24 @@ function openOrderDetailModal(order) {
   // Customer Name & Phone
   document.getElementById("odName").textContent = order.customerName || "Customer";
   const phoneEl = document.getElementById("odPhone");
-  if (order.phone) {
-    const rawPhone = String(order.phone).replace(/\D/g, "");
-    phoneEl.innerHTML = `&#128222; <a href="tel:${esc(order.phone)}">${esc(order.phone)}</a> &bull; <a href="https://wa.me/${rawPhone}" target="_blank" rel="noopener">WhatsApp</a>`;
+  if (order.phone || order.whatsappId) {
+    const rawPhone = String(order.phone || "").replace(/\D/g, "");
+    let pStr = "";
+    if (order.phone) {
+      pStr += `&#128222; <a href="tel:${esc(order.phone)}">${esc(order.phone)}</a>`;
+      if (rawPhone) {
+        pStr += ` &bull; <a href="https://wa.me/${rawPhone}" target="_blank" rel="noopener" style="color:#25D366;font-weight:700;">💬 Masuk WhatsApp</a>`;
+      }
+    }
+    if (order.whatsappId) {
+      let waDigits = String(order.whatsappId || "").replace(/\D/g, "");
+      pStr += `${pStr ? '<br>' : ''}<span style="color:#25D366;font-weight:600;">💬 WA ID:</span> ${esc(order.whatsappId)}`;
+      if (waDigits.length >= 8 && !rawPhone) {
+        if (waDigits.startsWith("0")) waDigits = "6" + waDigits;
+        pStr += ` &bull; <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="color:#25D366;font-weight:700;">Masuk Chat</a>`;
+      }
+    }
+    phoneEl.innerHTML = pStr || "No phone number / WhatsApp";
   } else {
     phoneEl.textContent = "No phone number";
   }
