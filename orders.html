@@ -312,6 +312,84 @@ textarea{resize:vertical;min-height:50px}
 .quick-preset-tag:hover{background:var(--gold);color:#2b2118}
 .quick-preset-tag.active{background:var(--gold-deep);color:#fff;border-color:var(--gold-deep)}
 
+/* Kitchen Date Grouping & Stock Reallocation */
+.k-date-group{margin-bottom:14px}
+.k-date-group:last-child{margin-bottom:0}
+.k-date-hdr{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;margin-bottom:7px;border-radius:8px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--text-soft);border:1px solid var(--border);position:sticky;top:0;z-index:2}
+.k-date-hdr.urgent-overdue{background:color-mix(in srgb,#C0392B 14%,var(--surface));color:#C0392B;border-color:color-mix(in srgb,#C0392B 38%,var(--border))}
+.k-date-hdr.urgent-today{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent-deep);border-color:color-mix(in srgb,var(--accent) 42%,var(--border))}
+.k-date-hdr.urgent-tomorrow{background:color-mix(in srgb,var(--gold) 20%,var(--surface));color:var(--gold-deep);border-color:color-mix(in srgb,var(--gold) 45%,var(--border))}
+.k-date-meta{font-size:10.5px;font-weight:600;opacity:.9;white-space:nowrap}
+.k-borrow-banner{margin:6px 0;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--gold) 18%,var(--surface));color:var(--gold-deep);border:1px dashed var(--gold);line-height:1.35}
+.k-borrow-banner.shortage{background:color-mix(in srgb,#C0392B 12%,var(--surface));color:#C0392B;border-color:#C0392B}
+.k-reallocate-btn{border:1px solid color-mix(in srgb,var(--gold) 55%,var(--border));background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--gold-deep);border-radius:8px;padding:6px 8px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.k-reallocate-btn:hover{background:var(--gold);color:#2b2118}
+.k-reallocate-btn:active{transform:scale(.97)}
+
+/* Stock Reallocation Sheet */
+#reallocateSheet,#expenseSheet,#catalogItemSheet{position:fixed;inset:0;z-index:220;display:none}
+#reallocateSheet.open,#expenseSheet.open,#catalogItemSheet.open{display:flex;flex-direction:column;justify-content:flex-end}
+.realloc-card{border:1.5px solid var(--border);background:var(--bg);border-radius:12px;padding:12px;margin-bottom:8px;transition:border-color .15s}
+.realloc-card.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.realloc-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.realloc-qty-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);align-items:center}
+.realloc-qty-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600}
+.realloc-qty-chip input{width:54px;padding:4px 6px!important;font-size:13px!important;font-weight:700;text-align:center;border-radius:6px}
+
+/* Inventory Sub-Tabs & Ingredient Costing */
+.inv-subtabs{display:flex;gap:8px;margin:14px 0 18px}
+.inv-subtab-btn{flex:1;border:1.5px solid var(--border);background:var(--surface);color:var(--text-soft);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.inv-subtab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.inv-sub-meta{margin-top:8px;font-size:11.5px;color:var(--text-mute);display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.inv-sub-meta span b{color:var(--text)}
+.inv-tag.tag-reallocate{background:color-mix(in srgb,var(--gold) 25%,var(--surface));color:var(--gold-deep);border:1px solid var(--gold)}
+.inv-tag.tag-expense{background:color-mix(in srgb,#C0392B 14%,var(--surface));color:#C0392B;border:1px solid color-mix(in srgb,#C0392B 35%,var(--border))}
+
+/* Expense Catalog & Purchase Logs */
+.exp-summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.exp-stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.exp-stat-lbl{font-size:11px;font-weight:700;color:var(--text-mute);text-transform:uppercase;letter-spacing:.03em}
+.exp-stat-val{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--accent-deep);margin-top:4px}
+.exp-stat-sub{font-size:11px;color:var(--text-mute);margin-top:2px}
+.catalog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+.catalog-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.catalog-hdr h3{font-family:'Fraunces',serif;font-size:16px;margin:0}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px}
+.cat-item-tile{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color .15s}
+.cat-item-tile:hover{border-color:var(--accent)}
+.cat-item-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.25}
+.cat-item-meta{font-size:11.5px;color:var(--text-mute);margin-top:2px}
+.cat-item-actions{display:flex;gap:6px;align-items:center}
+.cat-add-btn{flex:1;border:none;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent-deep);border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.cat-add-btn:hover{background:var(--accent);color:#fff}
+.cat-edit-btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text-soft);border-radius:7px;padding:5px 8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.cat-edit-btn:hover{border-color:var(--accent);color:var(--accent-deep)}
+
+/* Receipt Scanner & Line Editor */
+.receipt-upload-bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:color-mix(in srgb,var(--gold) 10%,var(--surface));border:1.5px dashed var(--gold);border-radius:12px;margin-bottom:14px;align-items:center}
+.receipt-preview-wrap{display:none;margin-bottom:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px}
+.receipt-preview-img{max-height:220px;max-width:100%;border-radius:8px;display:block;margin:0 auto;cursor:zoom-in;object-fit:contain}
+.receipt-preview-img.zoomed{max-height:none;width:100%}
+.exp-line-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.exp-line-row{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.exp-line-row.excluded{opacity:.55;border-style:dashed}
+.exp-line-top{display:flex;align-items:center;gap:8px}
+.exp-line-top input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.exp-line-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end}
+.exp-line-fields label{margin:0 0 2px!important;font-size:10.5px!important}
+.exp-line-fields input{padding:6px 8px!important;font-size:13px!important;border-radius:8px!important}
+.exp-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.exp-pill.needed{background:color-mix(in srgb,var(--success) 16%,var(--surface));color:#286330}
+.exp-pill.skip{background:var(--surface-2);color:var(--text-mute)}
+.tax-recon-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:14px;font-size:12.5px}
+.tax-recon-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.tax-recon-row.grand{border-top:1.5px solid var(--border);margin-top:6px;padding-top:8px;font-size:15px;font-weight:800;color:var(--accent-deep)}
+.exp-confirm-check{display:flex;align-items:flex-start;gap:8px;background:color-mix(in srgb,var(--success) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--success) 35%,var(--border));border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.exp-confirm-check input{width:18px;height:18px;accent-color:var(--success);margin-top:1px;flex-shrink:0}
+.net-rev-card{border-color:color-mix(in srgb,var(--success) 45%,var(--border))!important;background:color-mix(in srgb,var(--success) 7%,var(--surface))!important}
+.net-rev-card .sc-value{color:var(--success)!important}
+.cost-rev-card .sc-value{color:#C0392B!important}
+
 /* Inventory View */
 #inventoryView{padding:0 16px 40px;max-width:840px;margin:0 auto}
 .inv-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:18px 0 22px;flex-wrap:wrap}
@@ -708,6 +786,175 @@ textarea{resize:vertical;min-height:50px}
   </div>
 </div>
 
+<!-- Stock Reallocation / Borrow Modal -->
+<div id="reallocateSheet">
+  <div class="sheet-scrim" id="reallocScrim"></div>
+  <div class="edit-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <h3 id="reallocTitle" style="margin-bottom:4px;">🔄 Reallocate / Borrow Stock</h3>
+        <p id="reallocSub" style="font-size:12.5px;color:var(--text-mute);margin:0 0 14px;"></p>
+      </div>
+      <button type="button" class="price-sheet-close-btn" id="reallocCloseBtn" title="Close">✕</button>
+    </div>
+    <div id="reallocShortageBox" class="recount-info-box" style="margin-top:0;"></div>
+    <label id="reallocListLabel" style="margin-top:10px;">Select Packed Order(s) to Borrow From (furthest date first)</label>
+    <div id="reallocCandidatesList" style="margin-top:6px;max-height:42vh;overflow-y:auto;"></div>
+    <label class="price-apply-all-label" style="margin-top:10px;">
+      <input type="checkbox" id="reallocMoveBackCheck" checked>
+      <span>Move borrowed order(s) back to <b>New</b> ("Needs Re-pack")</span>
+    </label>
+    <div class="edit-save-btns" style="margin-top:14px;">
+      <button type="button" class="edit-cancel" id="reallocCancelBtn">Cancel</button>
+      <button type="button" class="edit-cancel" id="reallocForcePackBtn" style="display:none;color:var(--gold-deep);border-color:var(--gold);">Pack Anyway</button>
+      <button type="button" class="edit-save" id="reallocConfirmBtn">Confirm Borrow</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Scan Ingredient & Stock Purchase Sheet -->
+<div id="expenseSheet">
+  <div class="sheet-scrim" id="expScrim"></div>
+  <div class="edit-box" style="max-width:680px;margin:0 auto;width:100%;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <h3 id="expSheetTitle" style="margin-bottom:4px;">🧾 Log Ingredient / Stock Purchase</h3>
+        <p style="font-size:12.5px;color:var(--text-mute);margin:0 0 12px;">Add bulk ingredients manually or snap a clear receipt photo to extract &amp; verify items.</p>
+      </div>
+      <button type="button" class="price-sheet-close-btn" id="expCloseBtn" title="Close">✕</button>
+    </div>
+
+    <!-- Receipt Photo & Text Extraction Bar -->
+    <div class="receipt-upload-bar">
+      <input type="file" id="receiptFileInput" accept="image/*" capture="environment" style="display:none">
+      <input type="file" id="receiptGalleryInput" accept="image/*" style="display:none">
+      <button type="button" class="inv-btn prod-btn" id="btnSnapReceipt" style="padding:7px 12px;font-size:12.5px;">📸 Take Receipt Photo</button>
+      <button type="button" class="inv-btn audit-btn" id="btnUploadReceipt" style="padding:7px 12px;font-size:12.5px;">🖼️ Upload Receipt</button>
+      <button type="button" class="inv-btn audit-btn" id="btnToggleReceiptText" style="padding:7px 12px;font-size:12.5px;">📋 Paste Text</button>
+      <span id="receiptScanStatus" style="font-size:12px;font-weight:700;color:var(--gold-deep);"></span>
+    </div>
+
+    <div id="receiptPasteWrap" style="display:none;margin-bottom:12px;">
+      <textarea id="receiptPasteInput" rows="3" placeholder="Paste receipt text or supplier invoice here..."></textarea>
+      <button type="button" class="inv-btn prod-btn" id="btnExtractReceiptText" style="margin-top:6px;padding:7px 12px;font-size:12.5px;">⚡ Extract Items from Text</button>
+    </div>
+
+    <div id="receiptPreviewWrap" class="receipt-preview-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11.5px;font-weight:700;color:var(--text-soft);">Receipt Image (tap to zoom)</span>
+        <button type="button" id="btnToggleRawOcr" style="display:none;background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;">📄 View Extracted Text</button>
+      </div>
+      <img id="receiptPreviewImg" class="receipt-preview-img" alt="Receipt preview">
+      <pre id="receiptRawOcrText" style="display:none;margin-top:8px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:11px;white-space:pre-wrap;max-height:140px;overflow-y:auto;color:var(--text-soft);"></pre>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div>
+        <label for="expStoreInput" style="margin-top:0;">Store / Supplier</label>
+        <input type="text" id="expStoreInput" placeholder="e.g. Bake With Yen / 99 Speedmart">
+      </div>
+      <div>
+        <label for="expDateInput" style="margin-top:0;">Purchase Date</label>
+        <input type="date" id="expDateInput" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14.5px;font-family:inherit;">
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap;">
+      <label style="margin:0;">Items Purchased <span style="font-weight:400;color:var(--text-mute);">(uncheck personal items like toothbrush)</span></label>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <select id="expQuickCatalogSelect" style="border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:5px 8px;font-size:12px;font-family:inherit;max-width:170px;">
+          <option value="">+ Add from Catalog...</option>
+        </select>
+        <button type="button" id="btnAddBlankExpLine" class="cat-edit-btn">+ Custom Row</button>
+      </div>
+    </div>
+
+    <div id="expLinesList" class="exp-line-list"></div>
+
+    <!-- Tax & Total Reconciliation -->
+    <div class="tax-recon-box">
+      <div class="tax-recon-row">
+        <span>Selected Ingredients Subtotal</span>
+        <strong id="expSelectedSubOut">RM0.00</strong>
+      </div>
+      <div class="tax-recon-row" id="expExcludedRow" style="display:none;color:var(--text-mute);font-size:12px;">
+        <span>Excluded Personal / Unneeded Items</span>
+        <span id="expExcludedOut">RM0.00</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+        <div>
+          <label for="expTaxModeSelect" style="margin:0 0 3px;">Tax / SST Placement</label>
+          <select id="expTaxModeSelect" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 8px;font-size:12px;font-family:inherit;">
+            <option value="none">No Tax (RM0.00)</option>
+            <option value="included_in_items">Already Included in Item Prices</option>
+            <option value="added_after_subtotal">Added After Subtotal (Proportional SST)</option>
+            <option value="add_full_tax">Add Full Tax Amount</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div>
+            <label for="expTaxAmtInput" style="margin:0 0 3px;">Tax (RM)</label>
+            <input type="number" id="expTaxAmtInput" step="0.01" min="0" value="0.00" style="padding:6px 8px;font-size:13px;">
+          </div>
+          <div>
+            <label for="expRoundingInput" style="margin:0 0 3px;">Round/Adj</label>
+            <input type="number" id="expRoundingInput" step="0.01" value="0.00" style="padding:6px 8px;font-size:13px;">
+          </div>
+        </div>
+      </div>
+      <div id="expTaxExplain" style="font-size:11px;color:var(--text-mute);margin-top:6px;"></div>
+      <div class="tax-recon-row grand">
+        <span>Final Business Cost to Deduct</span>
+        <span id="expFinalTotalOut">RM0.00</span>
+      </div>
+    </div>
+
+    <label for="expNoteInput">Notes (optional)</label>
+    <input type="text" id="expNoteInput" placeholder="e.g. Bulk butter & flour restock for cookies">
+
+    <label class="exp-confirm-check" id="expConfirmWrap">
+      <input type="checkbox" id="expConfirmCheck">
+      <span>I confirm the checked items, quantities, prices, and tax match the purchase / receipt.</span>
+    </label>
+
+    <div class="edit-save-btns" style="margin-top:14px;">
+      <button type="button" class="edit-cancel" id="expCancelBtn">Cancel</button>
+      <button type="button" class="edit-save" id="expSaveBtn">Save Purchase Cost</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fixed Ingredient / Supply Catalog Item Editor Sheet -->
+<div id="catalogItemSheet">
+  <div class="sheet-scrim" id="catItemScrim"></div>
+  <div class="edit-box">
+    <h3 id="catSheetTitle">Edit Ingredient Item</h3>
+    <label for="catNameInput">Item Name</label>
+    <input type="text" id="catNameInput" placeholder="e.g. Golden Churn Butter">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div>
+        <label for="catPriceInput">Fixed Unit Price (RM)</label>
+        <input type="number" id="catPriceInput" step="0.01" min="0" placeholder="0.00" style="width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;">
+      </div>
+      <div>
+        <label for="catUnitInput">Unit / Pack Size</label>
+        <input type="text" id="catUnitInput" placeholder="e.g. tin, tray, kg, pack">
+      </div>
+    </div>
+    <label>Category</label>
+    <div class="radio-group" id="catCategoryGroup">
+      <label class="checked"><input type="radio" name="catCategory" value="cookies" checked> 🍪 Cookies</label>
+      <label><input type="radio" name="catCategory" value="roti"> 🥟 Roti</label>
+      <label><input type="radio" name="catCategory" value="packaging"> 📦 Packaging</label>
+    </div>
+    <div class="edit-save-btns">
+      <button type="button" class="edit-cancel" id="catDeleteBtn" style="display:none;color:#C0392B;border-color:#C0392B;">Delete</button>
+      <button type="button" class="edit-cancel" id="catCancelBtn">Cancel</button>
+      <button type="button" class="edit-save" id="catSaveBtn">Save Item</button>
+    </div>
+  </div>
+</div>
+
 <div id="orderDetailModal" class="order-detail-modal">
   <div class="sheet-scrim" id="orderDetailScrim"></div>
   <div class="order-detail-box" id="orderDetailBox">
@@ -935,79 +1182,139 @@ textarea{resize:vertical;min-height:50px}
   <section id="inventoryView">
     <div class="inv-header">
       <div>
-        <h2>Freezer Inventory</h2>
-        <p>Track production batches, guest packs & physical stock</p>
+        <h2>Inventory &amp; Costing</h2>
+        <p>Track freezer stock, order reallocations, ingredients &amp; receipt costs</p>
       </div>
-      <div class="inv-quick-btns">
+      <div class="inv-quick-btns" id="invStockBtns">
         <button class="inv-btn prod-btn" id="btnAddProduction">+ Add Made</button>
         <button class="inv-btn guest-btn" id="btnLogGuest">🎁 Give to Guest</button>
         <button class="inv-btn audit-btn" id="btnAuditCount">📋 Recount Freezer</button>
       </div>
-    </div>
-
-    <!-- Product Stock Cards -->
-    <div class="inv-grid">
-      <!-- Signature Card -->
-      <div class="inv-card">
-        <div class="inv-card-header">
-          <span class="inv-card-title">Frozen Roti Canai (Signature)</span>
-          <span class="inv-badge">5 pcs / pack</span>
-        </div>
-        <div class="inv-stock-main">
-          <div class="inv-stock-val" id="invSigStock">0</div>
-          <div class="inv-stock-label">Packs in Freezer</div>
-        </div>
-        <div class="inv-metrics">
-          <div class="inv-metric">
-            <span class="im-label">Total Made</span>
-            <span class="im-val" id="invSigMade">0</span>
-          </div>
-          <div class="inv-metric">
-            <span class="im-label">Customer Orders</span>
-            <span class="im-val" id="invSigSold">0</span>
-          </div>
-          <div class="inv-metric highlight-guest">
-            <span class="im-label">Guest Packs</span>
-            <span class="im-val" id="invSigGuest">0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Beef Card -->
-      <div class="inv-card">
-        <div class="inv-card-header">
-          <span class="inv-card-title">Frozen Beef Roti Canai</span>
-          <span class="inv-badge">2 pcs / pack</span>
-        </div>
-        <div class="inv-stock-main">
-          <div class="inv-stock-val" id="invBeefStock">0</div>
-          <div class="inv-stock-label">Packs in Freezer</div>
-        </div>
-        <div class="inv-metrics">
-          <div class="inv-metric">
-            <span class="im-label">Total Made</span>
-            <span class="im-val" id="invBeefMade">0</span>
-          </div>
-          <div class="inv-metric">
-            <span class="im-label">Customer Orders</span>
-            <span class="im-val" id="invBeefSold">0</span>
-          </div>
-          <div class="inv-metric highlight-guest">
-            <span class="im-label">Guest Packs</span>
-            <span class="im-val" id="invBeefGuest">0</span>
-          </div>
-        </div>
+      <div class="inv-quick-btns" id="invExpenseBtns" style="display:none;">
+        <button class="inv-btn prod-btn" id="btnOpenAddExpense">+ Log Purchase / Scan Receipt</button>
+        <button class="inv-btn audit-btn" id="btnOpenAddCatalog">+ New Catalog Item</button>
       </div>
     </div>
 
-    <!-- Recent Inventory Activity -->
-    <div class="inv-logs-card">
-      <div class="inv-logs-header">
-        <h3>Recent Inventory Activity</h3>
-        <span class="inv-logs-sub">Production batches, guest gifts & recount adjustments</span>
+    <!-- Inventory Sub-tabs -->
+    <div class="inv-subtabs">
+      <button type="button" class="inv-subtab-btn active" id="invSubBtnStock">🥟 Freezer Stock</button>
+      <button type="button" class="inv-subtab-btn" id="invSubBtnCosts">🧾 Ingredients &amp; Costing</button>
+    </div>
+
+    <!-- Sub-view 1: Freezer Stock -->
+    <div id="invSubStockView">
+      <div class="inv-grid">
+        <!-- Signature Card -->
+        <div class="inv-card">
+          <div class="inv-card-header">
+            <span class="inv-card-title">Frozen Roti Canai (Signature)</span>
+            <span class="inv-badge">5 pcs / pack</span>
+          </div>
+          <div class="inv-stock-main">
+            <div class="inv-stock-val" id="invSigStock">0</div>
+            <div class="inv-stock-label">Physical Packs in Freezer</div>
+            <div class="inv-sub-meta">
+              <span>Free (Unpacked): <b id="invSigFree">0</b></span>
+              <span>Packed: <b id="invSigPacked">0</b></span>
+              <span>New Orders: <b id="invSigNewNeed">0</b></span>
+            </div>
+          </div>
+          <div class="inv-metrics">
+            <div class="inv-metric">
+              <span class="im-label">Total Made</span>
+              <span class="im-val" id="invSigMade">0</span>
+            </div>
+            <div class="inv-metric">
+              <span class="im-label">All Orders</span>
+              <span class="im-val" id="invSigSold">0</span>
+            </div>
+            <div class="inv-metric highlight-guest">
+              <span class="im-label">Guest Packs</span>
+              <span class="im-val" id="invSigGuest">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beef Card -->
+        <div class="inv-card">
+          <div class="inv-card-header">
+            <span class="inv-card-title">Frozen Beef Roti Canai</span>
+            <span class="inv-badge">2 pcs / pack</span>
+          </div>
+          <div class="inv-stock-main">
+            <div class="inv-stock-val" id="invBeefStock">0</div>
+            <div class="inv-stock-label">Physical Packs in Freezer</div>
+            <div class="inv-sub-meta">
+              <span>Free (Unpacked): <b id="invBeefFree">0</b></span>
+              <span>Packed: <b id="invBeefPacked">0</b></span>
+              <span>New Orders: <b id="invBeefNewNeed">0</b></span>
+            </div>
+          </div>
+          <div class="inv-metrics">
+            <div class="inv-metric">
+              <span class="im-label">Total Made</span>
+              <span class="im-val" id="invBeefMade">0</span>
+            </div>
+            <div class="inv-metric">
+              <span class="im-label">All Orders</span>
+              <span class="im-val" id="invBeefSold">0</span>
+            </div>
+            <div class="inv-metric highlight-guest">
+              <span class="im-label">Guest Packs</span>
+              <span class="im-val" id="invBeefGuest">0</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="inv-logs-list" id="invLogsList">
-        <div class="empty"><div class="icon">&#128230;</div>No inventory activity recorded yet.</div>
+
+      <!-- Recent Inventory Activity -->
+      <div class="inv-logs-card">
+        <div class="inv-logs-header">
+          <h3>Recent Inventory Activity</h3>
+          <span class="inv-logs-sub">Production batches, guest gifts, order stock reallocations &amp; recounts</span>
+        </div>
+        <div class="inv-logs-list" id="invLogsList">
+          <div class="empty"><div class="icon">&#128230;</div>No inventory activity recorded yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-view 2: Ingredients & Stock Purchases -->
+    <div id="invSubCostsView" style="display:none;">
+      <div class="exp-summary-strip">
+        <div class="exp-stat-card">
+          <div class="exp-stat-lbl">This Month Stock Cost</div>
+          <div class="exp-stat-val" id="expMonthTotal">RM0.00</div>
+          <div class="exp-stat-sub" id="expMonthCount">0 purchases</div>
+        </div>
+        <div class="exp-stat-card">
+          <div class="exp-stat-lbl">All-Time Stock Cost</div>
+          <div class="exp-stat-val" id="expAllTotal">RM0.00</div>
+          <div class="exp-stat-sub" id="expAllCount">0 purchases</div>
+        </div>
+      </div>
+
+      <div class="catalog-card">
+        <div class="catalog-hdr">
+          <div>
+            <h3>Fixed Ingredients &amp; Supplies Catalog</h3>
+            <span style="font-size:12px;color:var(--text-mute);">Tap <b>+ Buy</b> to log a purchase (or bulk total) · Tap <b>✏️ Edit</b> if a price changes</span>
+          </div>
+        </div>
+        <div class="catalog-grid" id="ingredientCatalogGrid"></div>
+      </div>
+
+      <div class="inv-logs-card">
+        <div class="inv-logs-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3>Purchase History &amp; Receipts</h3>
+            <span class="inv-logs-sub">Deducted automatically from Net Revenue in Sales tab</span>
+          </div>
+        </div>
+        <div class="inv-logs-list" id="expLogsList">
+          <div class="empty"><div class="icon">&#129534;</div>No ingredient purchases logged yet.</div>
+        </div>
       </div>
     </div>
   </section>
@@ -1055,7 +1362,17 @@ textarea{resize:vertical;min-height:50px}
       <button class="period-chip" data-period="all" id="btnAllTime">All Time</button>
     </div>
     <div class="summary-grid">
-      <div class="summary-card"><div class="sc-label">Revenue</div><div class="sc-value-row"><span class="sc-value" id="salesItemRev">RM0</span><span class="sc-delivery-add" id="salesDeliveryAdd"></span></div><div class="sc-sub" id="salesTotalOrders">0 orders</div><div class="sc-total-faint" id="salesGrandTotal"></div></div>
+      <div class="summary-card net-rev-card">
+        <div class="sc-label">Net Revenue (After Cost)</div>
+        <div class="sc-value-row"><span class="sc-value" id="salesNetRev">RM0</span></div>
+        <div class="sc-sub" id="salesNetSub">Gross minus ingredient costs</div>
+      </div>
+      <div class="summary-card cost-rev-card" id="salesCostCard" style="cursor:pointer" title="Tap to view or add ingredient costs in Inventory">
+        <div class="sc-label">Stock / Ingredient Cost</div>
+        <div class="sc-value-row"><span class="sc-value" id="salesCostTotal">-RM0</span></div>
+        <div class="sc-sub" id="salesCostCount">0 purchases · Tap to add &rarr;</div>
+      </div>
+      <div class="summary-card"><div class="sc-label">Gross Revenue</div><div class="sc-value-row"><span class="sc-value" id="salesItemRev">RM0</span><span class="sc-delivery-add" id="salesDeliveryAdd"></span></div><div class="sc-sub" id="salesTotalOrders">0 orders</div><div class="sc-total-faint" id="salesGrandTotal"></div></div>
       <div class="summary-card"><div class="sc-label">Avg per order</div><div class="sc-value" id="salesAvg">RM0</div><div class="sc-sub" id="salesAvgSub">&nbsp;</div></div>
     </div>
     <!-- Website vs Direct Channel Tracking -->
@@ -1250,7 +1567,7 @@ document.getElementById("actionDeleteBtn").addEventListener("click",async()=>{
     setUndoAction({type:"delete",id:backup.id,name:backup.customerName||"Order",data:backup});
   }catch{alert("Could not delete.");}
 });
-document.addEventListener("click",e=>{if(!e.target.closest(".order,.k-card,#actionBar,#editSheet,#confirmSheet,#undoToast"))clearSelection();});
+document.addEventListener("click",e=>{if(!e.target.closest(".order,.k-card,#actionBar,#editSheet,#confirmSheet,#undoToast,#reallocateSheet,#expenseSheet,#catalogItemSheet,#inventorySheet,#priceSheet"))clearSelection();});
 
 /* ── Filter chips ── */
 document.getElementById("filterBar").addEventListener("click",ev=>{const chip=ev.target.closest(".chip");if(!chip)return;document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));chip.classList.add("active");activeFilter=chip.dataset.filter;applyColumnVisibility();clearSelection();});
@@ -1269,7 +1586,7 @@ function getInventoryStockAlert() {
   ];
 
   products.forEach(p => {
-    const stock = totals[p.id].stock;
+    const stock = totals[p.id].netAfterOrders;
     if (stock < 0) {
       const deficit = Math.abs(stock);
       const safeToMake = deficit + SAFE_STOCK_TARGET;
@@ -2115,6 +2432,94 @@ function formatArchiveDateKey(key) {
   return prefix + date.toLocaleDateString("en-MY", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
 }
 
+/* ── Order Item Decomposition & Stock Helpers ── */
+function getOrderRotiPacks(o){
+  const need = { signature: 0, beef: 0 };
+  (o.items || []).forEach(i => {
+    const q = Number(i.qty) || 0;
+    const n = (i.name || "").toLowerCase();
+    const isBundle = i.id === "bundle" || n.includes("bundle");
+    if (isBundle) {
+      need.signature += q * 2;
+      need.beef += q * 6;
+    } else if (i.id === "signature" || n.includes("signature") || (n.includes("roti canai") && !n.includes("beef"))) {
+      need.signature += q;
+    } else if (i.id === "beef" || n.includes("beef")) {
+      need.beef += q;
+    }
+  });
+  return need;
+}
+
+function getOrderShortfall(o){
+  const sf = o && o.stockShortfall;
+  if (!sf) return { signature: 0, beef: 0, total: 0 };
+  const sig = Math.max(0, Number(sf.signature) || 0);
+  const beef = Math.max(0, Number(sf.beef) || 0);
+  return { signature: sig, beef: beef, total: sig + beef };
+}
+
+function getOrderEffectiveNeeded(o){
+  const st = o.status || "new";
+  if (st === "done") return { signature: 0, beef: 0 };
+  if (st === "packed") {
+    const sf = getOrderShortfall(o);
+    return { signature: sf.signature, beef: sf.beef };
+  }
+  return getOrderRotiPacks(o);
+}
+
+function getOrderEffectivePacked(o){
+  if ((o.status || "new") !== "packed") return { signature: 0, beef: 0 };
+  const packs = getOrderRotiPacks(o);
+  const sf = getOrderShortfall(o);
+  return {
+    signature: Math.max(0, packs.signature - sf.signature),
+    beef: Math.max(0, packs.beef - sf.beef)
+  };
+}
+
+function formatKanbanDateHeader(key, status, groupOrders){
+  const todayKey = toDateKey(new Date());
+  const tom = new Date(); tom.setDate(tom.getDate() + 1);
+  const tomKey = toDateKey(tom);
+  let cls = "";
+  let label = "";
+  if (!key) {
+    label = "📌 No Date";
+  } else {
+    const [y, m, d] = key.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const datePart = dt.toLocaleDateString("en-MY", { weekday: "short", day: "numeric", month: "short" });
+    if (status !== "done" && key < todayKey) {
+      cls = "urgent-overdue";
+      label = "⚠️ Overdue · " + datePart;
+    } else if (key === todayKey) {
+      cls = status !== "done" ? "urgent-today" : "";
+      label = "🔥 Today · " + datePart;
+    } else if (key === tomKey) {
+      cls = status !== "done" ? "urgent-tomorrow" : "";
+      label = "⚡ Tomorrow · " + datePart;
+    } else {
+      label = "📅 " + datePart;
+    }
+  }
+  let meta = `${groupOrders.length} order${groupOrders.length !== 1 ? "s" : ""}`;
+  if (status !== "done") {
+    let sig = 0, beef = 0;
+    groupOrders.forEach(o => {
+      const p = getOrderRotiPacks(o);
+      sig += p.signature;
+      beef += p.beef;
+    });
+    const parts = [];
+    if (sig > 0) parts.push(sig + " Sig");
+    if (beef > 0) parts.push(beef + " Beef");
+    if (parts.length) meta = `${groupOrders.length} · ${parts.join(", ")}`;
+  }
+  return `<div class="k-date-hdr ${cls}"><span>${label}</span><span class="k-date-meta">${meta}</span></div>`;
+}
+
 /* ── Kanban ── */
 function renderKanban(orders){
   STATUS_FLOW.forEach(status=>{
@@ -2123,6 +2528,10 @@ function renderKanban(orders){
     if (status === "done") {
       olderDone = col.filter(o => !isRecentDoneOrder(o));
       col = col.filter(isRecentDoneOrder);
+      col.sort((a,b) => getOrderDoneDate(b).getTime() - getOrderDoneDate(a).getTime());
+    } else {
+      // Closest due/fulfilment date on top!
+      col.sort((a,b) => getOrderFulfillDate(a).getTime() - getOrderFulfillDate(b).getTime());
     }
     const cEl = document.getElementById("count-"+status);
     const kEl = document.getElementById("cards-"+status);
@@ -2136,30 +2545,61 @@ function renderKanban(orders){
     if (!col.length) {
       kEl.innerHTML = '<div class="empty"><div class="icon">&#9989;</div>'+em[status]+'</div>';
     } else {
-      kEl.innerHTML = col.map(o=>{
-        const cr = fmtTime(o.createdAt), pk = fmtPickup(o.pickupTime), al = advLabel(o), ul = undLabel(o), isSel = o.id===selectedId, isUnpaid = o.paymentStatus==="unpaid";
-        const isWeb = o.source === "website" || (!o.source && o.notes && /RC-\d+/i.test(o.notes));
-        const srcBadge = isWeb ? '<span class="badge badge-web" title="Website Order">🌐 Web</span>' : '<span class="badge badge-direct" title="WhatsApp / Direct Order">📞 Direct</span>';
-        const disc = Number(o.discount) || 0;
-        const hasCustomPrice = (o.items||[]).some(i => i.price !== undefined && PRICES[i.id] && Number(i.price) !== PRICES[i.id].price);
-        const customBadge = hasCustomPrice ? '<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;" title="Special Rate / Custom Price">🏷️ Special</span>' : '';
-        const discBadge = disc > 0 ? ('<span class="badge badge-discount" title="Discount -RM' + disc + (o.discountNote ? ' (' + esc(o.discountNote) + ')' : '') + '">🏷️ -RM' + disc + '</span>') : '';
-        const itemsText = esc(o.items.map(i=>i.qty+"x "+i.name).join(", "));
-        return '<div class="k-card'+(isSel?" selected":"")+'" data-id="'+o.id+'">'+
-          '<div class="k-name" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">'+
-            '<span>'+esc(o.customerName)+'</span>'+
-            '<span style="display:inline-flex;gap:4px;align-items:center;">'+srcBadge+customBadge+discBadge+(isUnpaid?'<span class="badge badge-unpaid">Unpaid</span>':'')+'</span>'+
-          '</div>'+
-          '<div class="k-meta">'+(o.fulfilment==="delivery"?"Delivery":"Self pickup")+(o.address?" - "+esc(o.address):"")+'</div>'+
-          '<div class="k-times">'+(cr?'<span>Ordered: '+cr+'</span>':'')+(pk?'<span class="k-pickup">Pickup: '+pk+'</span>':'')+'</div>'+
-          '<div class="k-items">'+itemsText+' &bull; <strong>RM'+o.total+'</strong>'+(disc>0?' <span style="font-size:11px;color:var(--text-mute);font-weight:600;">(-RM'+disc+')</span>':'')+'</div>'+
-          (o.notes?'<div class="k-note">'+esc(o.notes)+'</div>':'')+
-          ((al||ul||isUnpaid)?'<div class="k-actions">'+
-            (al?'<button class="k-advance adv-btn" data-id="'+o.id+'">'+al+'</button>':'')+
-            (isUnpaid?'<button class="k-paid paid-btn" data-id="'+o.id+'">Mark paid</button>':'')+
-            (ul?'<button class="k-undo undo-btn" data-id="'+o.id+'">'+ul+'</button>':'')+
-          '</div>':'')+
-        '</div>';
+      // Group same-day orders together under date headers
+      const groups = [];
+      const groupMap = new Map();
+      col.forEach(o => {
+        const d = status === "done" ? getOrderDoneDate(o) : getOrderFulfillDate(o);
+        const key = toDateKey(d);
+        if (!groupMap.has(key)) {
+          const g = { key, items: [] };
+          groupMap.set(key, g);
+          groups.push(g);
+        }
+        groupMap.get(key).items.push(o);
+      });
+
+      kEl.innerHTML = groups.map(g => {
+        const hdr = formatKanbanDateHeader(g.key, status, g.items);
+        const cardsHtml = g.items.map(o=>{
+          const cr = fmtTime(o.createdAt), pk = fmtPickup(o.pickupTime), al = advLabel(o), ul = undLabel(o), isSel = o.id===selectedId, isUnpaid = o.paymentStatus==="unpaid";
+          const isWeb = o.source === "website" || (!o.source && o.notes && /RC-\d+/i.test(o.notes));
+          const srcBadge = isWeb ? '<span class="badge badge-web" title="Website Order">🌐 Web</span>' : '<span class="badge badge-direct" title="WhatsApp / Direct Order">📞 Direct</span>';
+          const disc = Number(o.discount) || 0;
+          const hasCustomPrice = (o.items||[]).some(i => i.price !== undefined && PRICES[i.id] && Number(i.price) !== PRICES[i.id].price);
+          const customBadge = hasCustomPrice ? '<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;" title="Special Rate / Custom Price">🏷️ Special</span>' : '';
+          const discBadge = disc > 0 ? ('<span class="badge badge-discount" title="Discount -RM' + disc + (o.discountNote ? ' (' + esc(o.discountNote) + ')' : '') + '">🏷️ -RM' + disc + '</span>') : '';
+          const itemsText = esc(o.items.map(i=>i.qty+"x "+i.name).join(", "));
+          const sf = getOrderShortfall(o);
+          let borrowBanner = "";
+          if (sf.total > 0) {
+            const needBits = [];
+            if (sf.signature > 0) needBits.push(sf.signature + "x Sig");
+            if (sf.beef > 0) needBits.push(sf.beef + "x Beef");
+            borrowBanner = `<div class="k-borrow-banner shortage">🔄 Stock Borrowed · Needs Re-pack: ${needBits.join(", ")}${o.borrowedNote ? " (" + esc(o.borrowedNote) + ")" : ""}</div>`;
+          } else if (o.borrowedFromNote && status !== "done") {
+            borrowBanner = `<div class="k-borrow-banner">🤝 ${esc(o.borrowedFromNote)}</div>`;
+          }
+          const canBorrowBtn = status === "packed";
+          return '<div class="k-card'+(isSel?" selected":"")+'" data-id="'+o.id+'">'+
+            '<div class="k-name" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">'+
+              '<span>'+esc(o.customerName)+'</span>'+
+              '<span style="display:inline-flex;gap:4px;align-items:center;">'+srcBadge+customBadge+discBadge+(isUnpaid?'<span class="badge badge-unpaid">Unpaid</span>':'')+'</span>'+
+            '</div>'+
+            '<div class="k-meta">'+(o.fulfilment==="delivery"?"Delivery":"Self pickup")+(o.address?" - "+esc(o.address):"")+'</div>'+
+            '<div class="k-times">'+(cr?'<span>Ordered: '+cr+'</span>':'')+(pk?'<span class="k-pickup">Pickup: '+pk+'</span>':'')+'</div>'+
+            '<div class="k-items">'+itemsText+' &bull; <strong>RM'+o.total+'</strong>'+(disc>0?' <span style="font-size:11px;color:var(--text-mute);font-weight:600;">(-RM'+disc+')</span>':'')+'</div>'+
+            borrowBanner+
+            (o.notes?'<div class="k-note">'+esc(o.notes)+'</div>':'')+
+            ((al||ul||isUnpaid||canBorrowBtn)?'<div class="k-actions" style="flex-wrap:wrap;">'+
+              (al?'<button class="k-advance adv-btn" data-id="'+o.id+'">'+al+'</button>':'')+
+              (isUnpaid?'<button class="k-paid paid-btn" data-id="'+o.id+'">Mark paid</button>':'')+
+              (canBorrowBtn?'<button class="k-reallocate realloc-btn" data-id="'+o.id+'" title="Take/borrow packed stock for an earlier urgent order">🔄 Take Stock</button>':'')+
+              (ul?'<button class="k-undo undo-btn" data-id="'+o.id+'">'+ul+'</button>':'')+
+            '</div>':'')+
+          '</div>';
+        }).join("");
+        return `<div class="k-date-group">${hdr}${cardsHtml}</div>`;
       }).join("");
     }
     if (status === "done" && olderDone.length > 0) {
@@ -2176,7 +2616,7 @@ function renderKanban(orders){
     }
     kEl.querySelectorAll(".k-card").forEach(card=>{
       card.addEventListener("click",e=>{
-        if(e.target.closest(".adv-btn,.undo-btn,.paid-btn"))return;
+        if(e.target.closest(".adv-btn,.undo-btn,.paid-btn,.realloc-btn"))return;
         setSelected(card.dataset.id===selectedId?null:card.dataset.id);
       });
     });
@@ -2184,6 +2624,322 @@ function renderKanban(orders){
   });
   applyColumnVisibility();
 }
+
+/* ── Smart Stock Reallocation / Borrowing ("Anita vs Kamal") ── */
+let activeReallocState = null; // { mode: "pack_shortage"|"take_from_packed", targetOrder, candidates, shortage, moveBack }
+
+function openBorrowForUrgentOrder(targetOrder, shortage, candidates){
+  activeReallocState = {
+    mode: "pack_shortage",
+    targetOrder,
+    shortage,
+    candidates
+  };
+  document.getElementById("reallocTitle").textContent = "🔄 Borrow Stock for Urgent Order";
+  const tgtDate = fmtPickup(targetOrder.pickupTime) || toDateKey(getOrderFulfillDate(targetOrder));
+  document.getElementById("reallocSub").textContent = `${targetOrder.customerName} (${tgtDate}) needs packs that are currently short in free stock.`;
+
+  const shortBits = [];
+  if (shortage.signature > 0) shortBits.push(`Signature: short <b>${shortage.signature}</b> pack${shortage.signature > 1 ? "s" : ""}`);
+  if (shortage.beef > 0) shortBits.push(`Beef: short <b>${shortage.beef}</b> pack${shortage.beef > 1 ? "s" : ""}`);
+  document.getElementById("reallocShortageBox").innerHTML = `<div>⚠️ <b>Shortage:</b> ${shortBits.join(" &bull; ")}</div><div style="font-size:12px;color:var(--text-mute);margin-top:4px;">Select which later <b>Packed</b> order(s) to take stock from so ${esc(targetOrder.customerName)}'s order can be fulfilled first.</div>`;
+
+  document.getElementById("reallocListLabel").textContent = "Later Packed Orders (furthest date first)";
+  const listEl = document.getElementById("reallocCandidatesList");
+  // Auto-allocate greedy suggestion from furthest-date-first candidates
+  let remSig = shortage.signature, remBeef = shortage.beef;
+  listEl.innerHTML = candidates.map((c, idx) => {
+    const held = getOrderEffectivePacked(c);
+    const takeSig = Math.min(held.signature, remSig);
+    const takeBeef = Math.min(held.beef, remBeef);
+    remSig -= takeSig;
+    remBeef -= takeBeef;
+    const isChecked = (takeSig + takeBeef) > 0;
+    const dStr = fmtPickup(c.pickupTime) || toDateKey(getOrderFulfillDate(c));
+    return `<div class="realloc-card ${isChecked ? "selected" : ""}" data-cid="${c.id}">
+      <div class="realloc-card-top">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:700;font-size:13.5px;">
+          <input type="checkbox" class="realloc-chk" data-cid="${c.id}" ${isChecked ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--accent);">
+          <span>${esc(c.customerName)}</span>
+        </label>
+        <span class="badge badge-packed">Due: ${esc(dStr)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-mute);margin:4px 0 0 25px;">Currently packed: ${held.signature}x Signature, ${held.beef}x Beef</div>
+      <div class="realloc-qty-row">
+        ${held.signature > 0 ? `<div class="realloc-qty-chip">Take Sig: <input type="number" class="realloc-take-sig" data-cid="${c.id}" min="0" max="${held.signature}" value="${takeSig}"> / ${held.signature}</div>` : ""}
+        ${held.beef > 0 ? `<div class="realloc-qty-chip">Take Beef: <input type="number" class="realloc-take-beef" data-cid="${c.id}" min="0" max="${held.beef}" value="${takeBeef}"> / ${held.beef}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("reallocMoveBackCheck").checked = true;
+  document.getElementById("reallocForcePackBtn").style.display = "inline-block";
+  document.getElementById("reallocConfirmBtn").textContent = "Borrow & Pack " + targetOrder.customerName;
+  wireReallocCardInputs();
+  document.getElementById("reallocateSheet").classList.add("open");
+}
+
+function openTakeStockFromPacked(sourceOrder){
+  const held = getOrderEffectivePacked(sourceOrder);
+  if (held.signature <= 0 && held.beef <= 0) {
+    alert("This order has no remaining packed roti stock to borrow.");
+    return;
+  }
+  // Find active NEW orders sorted closest due date first that need signature or beef
+  const urgentNew = allOrders
+    .filter(o => (o.status || "new") === "new" && o.id !== sourceOrder.id)
+    .filter(o => {
+      const p = getOrderRotiPacks(o);
+      return (held.signature > 0 && p.signature > 0) || (held.beef > 0 && p.beef > 0);
+    })
+    .sort((a, b) => getOrderFulfillDate(a).getTime() - getOrderFulfillDate(b).getTime());
+
+  activeReallocState = {
+    mode: "take_from_packed",
+    sourceOrder,
+    held,
+    urgentNew
+  };
+
+  const srcDate = fmtPickup(sourceOrder.pickupTime) || toDateKey(getOrderFulfillDate(sourceOrder));
+  document.getElementById("reallocTitle").textContent = "🔄 Take Stock from " + sourceOrder.customerName;
+  document.getElementById("reallocSub").textContent = `Packed order (${srcDate}) holds ${held.signature}x Signature, ${held.beef}x Beef. Transfer to an urgent order or release to free stock.`;
+
+  document.getElementById("reallocShortageBox").innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px;">How many packs are you taking from ${esc(sourceOrder.customerName)}?</div>
+    <div class="realloc-qty-row" style="border-top:none;padding-top:0;margin-top:0;">
+      ${held.signature > 0 ? `<div class="realloc-qty-chip">Take Signature: <input type="number" id="srcTakeSig" min="0" max="${held.signature}" value="${held.signature}"> / ${held.signature}</div>` : ""}
+      ${held.beef > 0 ? `<div class="realloc-qty-chip">Take Beef: <input type="number" id="srcTakeBeef" min="0" max="${held.beef}" value="${held.beef}"> / ${held.beef}</div>` : ""}
+    </div>`;
+
+  document.getElementById("reallocListLabel").textContent = "Give to which urgent New order? (closest date first)";
+  const listEl = document.getElementById("reallocCandidatesList");
+  let htmlList = `<div class="realloc-card ${urgentNew.length === 0 ? "selected" : ""}" data-tid="">
+    <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:700;font-size:13px;">
+      <input type="radio" name="reallocTargetRadio" value="" ${urgentNew.length === 0 ? "checked" : ""} style="width:16px;height:16px;accent-color:var(--accent);">
+      <span>📦 Just return to Free Freezer Stock (unassigned)</span>
+    </label>
+  </div>`;
+  htmlList += urgentNew.map((u, idx) => {
+    const dStr = fmtPickup(u.pickupTime) || toDateKey(getOrderFulfillDate(u));
+    const p = getOrderRotiPacks(u);
+    return `<div class="realloc-card ${idx === 0 ? "selected" : ""}" data-tid="${u.id}">
+      <div class="realloc-card-top">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:700;font-size:13.5px;">
+          <input type="radio" name="reallocTargetRadio" value="${u.id}" ${idx === 0 ? "checked" : ""} style="width:16px;height:16px;accent-color:var(--accent);">
+          <span>${esc(u.customerName)}</span>
+        </label>
+        <span class="badge badge-new">Due: ${esc(dStr)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-mute);margin:4px 0 0 24px;">Needs: ${p.signature}x Signature, ${p.beef}x Beef</div>
+    </div>`;
+  }).join("");
+  listEl.innerHTML = htmlList;
+
+  listEl.querySelectorAll('input[name="reallocTargetRadio"]').forEach(r => {
+    r.addEventListener("change", () => {
+      listEl.querySelectorAll(".realloc-card").forEach(c => c.classList.toggle("selected", c.querySelector("input").checked));
+    });
+  });
+
+  document.getElementById("reallocMoveBackCheck").checked = true;
+  document.getElementById("reallocForcePackBtn").style.display = "none";
+  document.getElementById("reallocConfirmBtn").textContent = "Confirm Reallocation";
+  document.getElementById("reallocateSheet").classList.add("open");
+}
+
+function wireReallocCardInputs(){
+  const listEl = document.getElementById("reallocCandidatesList");
+  if (!listEl) return;
+  listEl.querySelectorAll(".realloc-chk").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const card = chk.closest(".realloc-card");
+      if (card) card.classList.toggle("selected", chk.checked);
+    });
+  });
+}
+
+function closeReallocSheet(){
+  document.getElementById("reallocateSheet").classList.remove("open");
+  activeReallocState = null;
+}
+document.getElementById("reallocScrim").addEventListener("click", closeReallocSheet);
+document.getElementById("reallocCloseBtn").addEventListener("click", closeReallocSheet);
+document.getElementById("reallocCancelBtn").addEventListener("click", closeReallocSheet);
+
+document.getElementById("reallocForcePackBtn").addEventListener("click", async () => {
+  if (!activeReallocState || activeReallocState.mode !== "pack_shortage") return;
+  const target = activeReallocState.targetOrder;
+  try {
+    await ordersRef.doc(target.id).update({
+      status: "packed",
+      packedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      stockShortfall: null
+    });
+    closeReallocSheet();
+  } catch (err) {
+    alert("Could not update order: " + (err.message || "Check connection"));
+  }
+});
+
+document.getElementById("reallocConfirmBtn").addEventListener("click", async () => {
+  if (!activeReallocState) return;
+  const btn = document.getElementById("reallocConfirmBtn");
+  const moveBack = document.getElementById("reallocMoveBackCheck").checked;
+  btn.disabled = true;
+  btn.textContent = "Updating...";
+
+  try {
+    if (activeReallocState.mode === "pack_shortage") {
+      const target = activeReallocState.targetOrder;
+      const cards = [...document.querySelectorAll("#reallocCandidatesList .realloc-card")];
+      const takenList = [];
+      cards.forEach(card => {
+        const chk = card.querySelector(".realloc-chk");
+        if (!chk || !chk.checked) return;
+        const cid = chk.dataset.cid;
+        const srcOrder = allOrders.find(x => x.id === cid);
+        if (!srcOrder) return;
+        const held = getOrderEffectivePacked(srcOrder);
+        const sInp = card.querySelector(".realloc-take-sig");
+        const bInp = card.querySelector(".realloc-take-beef");
+        const takeSig = sInp ? Math.min(held.signature, Math.max(0, parseInt(sInp.value, 10) || 0)) : 0;
+        const takeBeef = bInp ? Math.min(held.beef, Math.max(0, parseInt(bInp.value, 10) || 0)) : 0;
+        if (takeSig + takeBeef > 0) {
+          takenList.push({ srcOrder, takeSig, takeBeef });
+        }
+      });
+
+      if (!takenList.length) {
+        alert("Select at least one order and pack quantity to borrow, or tap 'Pack Anyway'.");
+        return;
+      }
+
+      const borrowSummaryBits = [];
+      for (const item of takenList) {
+        const { srcOrder, takeSig, takeBeef } = item;
+        const prevSf = getOrderShortfall(srcOrder);
+        const newSf = {
+          signature: prevSf.signature + takeSig,
+          beef: prevSf.beef + takeBeef
+        };
+        const bits = [];
+        if (takeSig > 0) bits.push(`${takeSig}x Sig`);
+        if (takeBeef > 0) bits.push(`${takeBeef}x Beef`);
+        borrowSummaryBits.push(`${srcOrder.customerName} (${bits.join(", ")})`);
+
+        const srcUpdate = {
+          stockShortfall: newSf,
+          borrowedNote: `For ${target.customerName}`
+        };
+        if (moveBack) {
+          srcUpdate.status = "new";
+          srcUpdate.packedAt = null;
+        }
+        await ordersRef.doc(srcOrder.id).update(srcUpdate);
+
+        // Log in inventory_logs for audit trail
+        if (takeSig > 0) {
+          await invRef.add({
+            product: "signature",
+            type: "reallocate",
+            tag: "Reallocate",
+            qty: takeSig,
+            note: `Borrowed ${takeSig}x Sig from ${srcOrder.customerName} → ${target.customerName}`,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        if (takeBeef > 0) {
+          await invRef.add({
+            product: "beef",
+            type: "reallocate",
+            tag: "Reallocate",
+            qty: takeBeef,
+            note: `Borrowed ${takeBeef}x Beef from ${srcOrder.customerName} → ${target.customerName}`,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      }
+
+      await ordersRef.doc(target.id).update({
+        status: "packed",
+        packedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        stockShortfall: null,
+        borrowedFromNote: "Used stock from: " + borrowSummaryBits.join("; ")
+      });
+    } else if (activeReallocState.mode === "take_from_packed") {
+      const srcOrder = activeReallocState.sourceOrder;
+      const held = activeReallocState.held;
+      const sInp = document.getElementById("srcTakeSig");
+      const bInp = document.getElementById("srcTakeBeef");
+      const takeSig = sInp ? Math.min(held.signature, Math.max(0, parseInt(sInp.value, 10) || 0)) : 0;
+      const takeBeef = bInp ? Math.min(held.beef, Math.max(0, parseInt(bInp.value, 10) || 0)) : 0;
+      if (takeSig + takeBeef <= 0) {
+        alert("Enter at least 1 pack to take.");
+        return;
+      }
+
+      const selRadio = document.querySelector('input[name="reallocTargetRadio"]:checked');
+      const targetId = selRadio ? selRadio.value : "";
+      const targetOrder = targetId ? allOrders.find(x => x.id === targetId) : null;
+
+      const prevSf = getOrderShortfall(srcOrder);
+      const newSf = {
+        signature: prevSf.signature + takeSig,
+        beef: prevSf.beef + takeBeef
+      };
+      const srcUpdate = {
+        stockShortfall: newSf,
+        borrowedNote: targetOrder ? `For ${targetOrder.customerName}` : "Returned to freezer"
+      };
+      if (moveBack) {
+        srcUpdate.status = "new";
+        srcUpdate.packedAt = null;
+      }
+      await ordersRef.doc(srcOrder.id).update(srcUpdate);
+
+      const takenBits = [];
+      if (takeSig > 0) {
+        takenBits.push(`${takeSig}x Sig`);
+        await invRef.add({
+          product: "signature",
+          type: "reallocate",
+          tag: "Reallocate",
+          qty: takeSig,
+          note: targetOrder ? `Transferred ${takeSig}x Sig from ${srcOrder.customerName} → ${targetOrder.customerName}` : `Released ${takeSig}x Sig from ${srcOrder.customerName}`,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+      if (takeBeef > 0) {
+        takenBits.push(`${takeBeef}x Beef`);
+        await invRef.add({
+          product: "beef",
+          type: "reallocate",
+          tag: "Reallocate",
+          qty: takeBeef,
+          note: targetOrder ? `Transferred ${takeBeef}x Beef from ${srcOrder.customerName} → ${targetOrder.customerName}` : `Released ${takeBeef}x Beef from ${srcOrder.customerName}`,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      if (targetOrder) {
+        await ordersRef.doc(targetOrder.id).update({
+          status: "packed",
+          packedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          stockShortfall: null,
+          borrowedFromNote: `Used ${takenBits.join(", ")} from ${srcOrder.customerName}`
+        });
+      }
+    }
+    closeReallocSheet();
+  } catch (err) {
+    console.error("Reallocate error:", err);
+    alert("Could not reallocate stock: " + (err.message || "Check connection"));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Confirm Borrow";
+  }
+});
 
 /* ── Advance/Undo ── */
 function wireButtons(c,orders){
@@ -2194,14 +2950,63 @@ function wireButtons(c,orders){
       if(!o)return;
       const next=nextStatus(o.status||"new");
       if(!next)return;
+
+      // Warn if marking Done when order still has un-repacked borrowed shortfall
+      if (next === "done") {
+        const sf = getOrderShortfall(o);
+        if (sf.total > 0) {
+          const warnOk = await showConfirm(
+            "Order has missing borrowed stock!",
+            `${esc(o.customerName)} still needs ${sf.signature}x Sig, ${sf.beef}x Beef re-packed. Mark as ${doneLabel(o)} anyway?`,
+            true
+          );
+          if (!warnOk) return;
+        }
+      }
+
+      // When moving New -> Packed, check free stock vs later Packed orders ("Anita vs Kamal")
+      if (next === "packed") {
+        const totals = computeInventoryTotals();
+        const needed = getOrderRotiPacks(o);
+        const shortSig = Math.max(0, needed.signature - totals.signature.freeStock);
+        const shortBeef = Math.max(0, needed.beef - totals.beef.freeStock);
+        if (shortSig > 0 || shortBeef > 0) {
+          const myDue = getOrderFulfillDate(o).getTime();
+          const packedCandidates = allOrders
+            .filter(x => (x.status || "new") === "packed" && x.id !== o.id)
+            .filter(x => {
+              const held = getOrderEffectivePacked(x);
+              return (shortSig > 0 && held.signature > 0) || (shortBeef > 0 && held.beef > 0);
+            })
+            // Prefer later due dates first, furthest date at top
+            .sort((a, b) => {
+              const da = getOrderFulfillDate(a).getTime();
+              const db = getOrderFulfillDate(b).getTime();
+              const aLater = da > myDue ? 1 : 0;
+              const bLater = db > myDue ? 1 : 0;
+              if (aLater !== bLater) return bLater - aLater;
+              return db - da;
+            });
+          if (packedCandidates.length > 0) {
+            openBorrowForUrgentOrder(o, { signature: shortSig, beef: shortBeef }, packedCandidates);
+            return;
+          }
+        }
+      }
+
       const ok=await showConfirm(advLabel(o)+"?",esc(o.customerName)+" - "+o.items.map(i=>i.qty+"x "+i.name).join(", "));
       if(!ok)return;
       btn.disabled=true;
       try{
         const updateData = { status: next };
-        if (next === "packed") updateData.packedAt = firebase.firestore.FieldValue.serverTimestamp();
+        if (next === "packed") {
+          updateData.packedAt = firebase.firestore.FieldValue.serverTimestamp();
+          updateData.stockShortfall = null;
+          updateData.borrowedNote = null;
+        }
         if (next === "done") {
           updateData.doneAt = firebase.firestore.FieldValue.serverTimestamp();
+          updateData.stockShortfall = null;
         } else if (o.status === "done" && next !== "done") {
           updateData.doneAt = null;
         }
@@ -2209,6 +3014,13 @@ function wireButtons(c,orders){
       }catch{
         btn.disabled=false;
       }
+    });
+  });
+  c.querySelectorAll(".realloc-btn").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      const o=orders.find(x=>x.id===btn.dataset.id);
+      if(o) openTakeStockFromPacked(o);
     });
   });
   c.querySelectorAll(".undo-btn").forEach(btn=>{
@@ -2638,7 +3450,7 @@ function renderDateGroupsList(scopedOrders) {
     groups.get(key).push(o);
   });
 
-  const sortedKeys = [...groups.keys()].sort((a, b) => b.localeCompare(a));
+  const sortedKeys = [...groups.keys()].sort((a, b) => scheduleScope === 'done' ? b.localeCompare(a) : a.localeCompare(b));
 
   container.innerHTML = sortedKeys.map(dateKey => {
     const dateOrders = groups.get(dateKey);
@@ -2931,6 +3743,8 @@ const EVENT_TYPES={
   delivery:{label:"Delivery due",color:"#C7401F"},
   production:{label:"Production",color:"#8C6A46"},
   guest:{label:"Guest pack",color:"#D96C9A"},
+  reallocate:{label:"Stock Realloc",color:"#D9A24B"},
+  expense:{label:"Stock Cost",color:"#C7401F"},
   recount:{label:"Recount",color:"#7F8C8D"}
 };
 const TL_ORDER=Object.keys(EVENT_TYPES);
@@ -3029,8 +3843,9 @@ function getAllTimelineEvents(){
   allInvLogs.forEach(l=>{
     const t=tsDate(l.createdAt);
     if(!t)return;
+    if(l.id==="_ingredient_catalog"||l.type==="ingredient_catalog")return;
     const isRecount=l.physicalCount!==undefined||l.type==="audit";
-    const type=isRecount?"recount":(l.type==="production"||l.tag==="Production")?"production":(l.type==="guest"||l.tag==="Guest")?"guest":"recount";
+    const type=l.type==="expense"?"expense":l.type==="reallocate"?"reallocate":isRecount?"recount":(l.type==="production"||l.tag==="Production")?"production":(l.type==="guest"||l.tag==="Guest")?"guest":"recount";
     events.push({type,time:t,inv:l,label:EVENT_TYPES[type].label,color:DOT_COLORS[type]});
   });
   return events.filter(ev=>!tlHidden.has(ev.type)).sort((a,b)=>a.time-b.time);
@@ -3153,11 +3968,19 @@ function renderTlList(events,titleText,showDate){
     +events.map(ev=>{
       const col=ev.color;
       if(ev.inv){
-        const l=ev.inv,prodName=l.product==="beef"?"Beef":"Signature";
+        const l=ev.inv;
         const when=fmtHHMM(ev.time)+(showDate?" &middot; "+ev.time.toLocaleDateString("en-MY",{day:"numeric",month:"short"}):"");
+        if(l.type==="expense"){
+          return`<div class="tl-list-card"><div class="tl-list-card-left">`
+            +`<div class="tl-list-card-name">${esc(l.storeName||"Ingredient Purchase")}</div>`
+            +`<div class="tl-list-card-sub">${esc((l.items||[]).map(x=>x.name).join(", ")||l.note||"Stock purchase")} — -RM${(Number(l.totalCost)||0).toFixed(2)}</div>`
+            +`<div class="tl-list-card-time" style="color:${col};">${esc(ev.label)} &middot; ${when}</div>`
+            +`</div><span class="inv-tag tag-expense">Cost</span></div>`;
+        }
+        const prodName=l.product==="beef"?"Beef":"Signature";
         const isPos=l.type==="production"||l.tag==="Production";
-        const qn=Number(l.qty)||0,sign=isPos?"+":(qn?"-":"");
-        const tagClass=ev.type==="production"?"tag-production":ev.type==="guest"?"tag-guest":"tag-recount";
+        const qn=Number(l.qty)||0,sign=l.type==="reallocate"?"🔄 ":(isPos?"+":(qn?"-":""));
+        const tagClass=ev.type==="production"?"tag-production":ev.type==="guest"?"tag-guest":ev.type==="reallocate"?"tag-reallocate":"tag-recount";
         return`<div class="tl-list-card"><div class="tl-list-card-left">`
           +`<div class="tl-list-card-name">${esc(prodName)} &bull; ${esc(ev.label)}</div>`
           +`<div class="tl-list-card-sub">${sign}${qn} pack${qn!==1?"s":""}${l.note?" &mdash; "+esc(l.note):""}</div>`
@@ -3271,6 +4094,37 @@ function filterByPeriod(orders,period){
   return orders;
 }
 
+function getExpenseDate(e){
+  if(!e)return new Date();
+  if(e.purchaseDate){
+    const d=new Date(e.purchaseDate+"T12:00:00");
+    if(!isNaN(d.getTime()))return d;
+  }
+  const v=e.createdAt;
+  if(!v)return new Date();
+  const d=v.toDate?v.toDate():new Date(v);
+  return isNaN(d.getTime())?new Date():d;
+}
+function filterExpensesByPeriod(logs,period){
+  const exps=logs.filter(l=>l.type==="expense");
+  const now=new Date(),thisYear=now.getFullYear(),thisMonth=now.getMonth();
+  if(period==="this-month"||period==="month"){
+    return exps.filter(e=>{const d=getExpenseDate(e);return d.getFullYear()===thisYear&&d.getMonth()===thisMonth;});
+  }
+  if(period==="last-month"){
+    const lm=new Date(thisYear,thisMonth-1,1);
+    return exps.filter(e=>{const d=getExpenseDate(e);return d.getFullYear()===lm.getFullYear()&&d.getMonth()===lm.getMonth();});
+  }
+  if(period==="custom"){
+    const sel=document.getElementById("salesMonthSelect");
+    const activeYM=customMonth||(sel?sel.value:"");
+    if(!activeYM)return exps;
+    const [yStr,mStr]=activeYM.split("-");
+    const tY=parseInt(yStr,10),tM=parseInt(mStr,10)-1;
+    return exps.filter(e=>{const d=getExpenseDate(e);return d.getFullYear()===tY&&d.getMonth()===tM;});
+  }
+  return exps;
+}
 function renderSales(){
   populateMonthOptions();
   const orders=filterByPeriod(allOrders,salesPeriod);
@@ -3316,6 +4170,20 @@ function renderSales(){
   });
   const webPct=totalRev>0?Math.round((webRev/totalRev)*100):0;
   const directPct=totalRev>0?Math.round((directRev/totalRev)*100):0;
+
+  const expDocs=filterExpensesByPeriod(allInvLogs,salesPeriod);
+  const totalCosts=expDocs.reduce((s,e)=>s+(Number(e.totalCost)||0),0);
+  const netRev=itemRev-totalCosts;
+  const marginPct=itemRev>0?Math.round((netRev/itemRev)*100):0;
+
+  const netEl=document.getElementById("salesNetRev");
+  if(netEl)netEl.textContent=(netRev<0?"-RM":"RM")+Math.abs(Math.round(netRev*100)/100).toLocaleString();
+  const netSubEl=document.getElementById("salesNetSub");
+  if(netSubEl)netSubEl.textContent=itemRev>0?`${marginPct}% margin after RM${totalCosts.toFixed(2)} stock cost`:(totalCosts>0?`RM${totalCosts.toFixed(2)} initial stock cost logged`:"Gross minus ingredient costs");
+  const costEl=document.getElementById("salesCostTotal");
+  if(costEl)costEl.textContent="-RM"+(Math.round(totalCosts*100)/100).toLocaleString();
+  const costCntEl=document.getElementById("salesCostCount");
+  if(costCntEl)costCntEl.innerHTML=`${expDocs.length} purchase${expDocs.length!==1?"s":""} &middot; Tap to manage &rarr;`;
 
   document.getElementById("salesItemRev").textContent="RM"+itemRev.toLocaleString();
   document.getElementById("salesDeliveryAdd").textContent=deliveryRev>0?"+ (RM"+deliveryRev.toLocaleString()+") delivery":"";
@@ -3875,36 +4743,38 @@ window.addEventListener("resize", () => {
 });
 
 /* ════════════════════════════════════════
-   INVENTORY TRACKING (Production, Guest & Freezer Recount)
+   INVENTORY TRACKING (Freezer Stock, Borrowing & Ingredient Costing)
    ════════════════════════════════════════ */
 let currentInvMode = "production";
+let activeInvSubTab = "stock";
 
 function computeInventoryTotals() {
   const totals = {
-    signature: { made: 0, sold: 0, guest: 0, stock: 0 },
-    beef: { made: 0, sold: 0, guest: 0, stock: 0 }
+    signature: { made: 0, sold: 0, doneSold: 0, packedReserved: 0, newDemand: 0, guest: 0, stock: 0, freeStock: 0, netAfterOrders: 0 },
+    beef: { made: 0, sold: 0, doneSold: 0, packedReserved: 0, newDemand: 0, guest: 0, stock: 0, freeStock: 0, netAfterOrders: 0 }
   };
 
-  // 1. Calculate customer orders (all confirmed/active orders in system)
   allOrders.forEach(o => {
-    (o.items || []).forEach(i => {
-      const q = Number(i.qty) || 0;
-      const n = (i.name || "").toLowerCase();
-      const isBundle = i.id === "bundle" || n.includes("bundle");
-      if (isBundle) {
-        totals.signature.sold += q * 2;
-        totals.beef.sold += q * 6;
+    const st = o.status || "new";
+    const packs = getOrderRotiPacks(o);
+    const sf = getOrderShortfall(o);
+    ["signature", "beef"].forEach(prod => {
+      const q = packs[prod];
+      totals[prod].sold += q;
+      if (st === "done") {
+        totals[prod].doneSold += q;
+      } else if (st === "packed") {
+        const held = Math.max(0, q - sf[prod]);
+        totals[prod].packedReserved += held;
+        totals[prod].newDemand += sf[prod];
       } else {
-        const isSig = i.id === "signature" || n.includes("signature") || (n.includes("roti canai") && !n.includes("beef"));
-        const isBf = i.id === "beef" || n.includes("beef");
-        if (isSig) totals.signature.sold += q;
-        if (isBf) totals.beef.sold += q;
+        totals[prod].newDemand += q;
       }
     });
   });
 
-  // 2. Calculate inventory logs (production batches, guest packs, and recount adjustments)
   allInvLogs.forEach(l => {
+    if (l.id === "_ingredient_catalog" || l.type === "ingredient_catalog" || l.type === "expense" || l.type === "reallocate") return;
     const prod = l.product === "beef" ? "beef" : "signature";
     const q = Number(l.qty) || 0;
     if (l.type === "production" || l.tag === "Production") {
@@ -3914,11 +4784,37 @@ function computeInventoryTotals() {
     }
   });
 
-  // 3. Expected Freezer Stock = Total Made - Customer Orders - Guest Gifts
-  totals.signature.stock = totals.signature.made - totals.signature.sold - totals.signature.guest;
-  totals.beef.stock = totals.beef.made - totals.beef.sold - totals.beef.guest;
+  ["signature", "beef"].forEach(prod => {
+    const t = totals[prod];
+    t.stock = t.made - t.doneSold - t.guest; // Physical packs inside the freezer right now
+    t.freeStock = t.stock - t.packedReserved; // Unpacked / loose packs available for new orders
+    t.netAfterOrders = t.made - t.sold - t.guest; // Projected stock after all New + Packed orders
+  });
 
   return totals;
+}
+
+function setInvSubTab(tab) {
+  activeInvSubTab = tab;
+  const isStock = tab === "stock";
+  document.getElementById("invSubBtnStock").classList.toggle("active", isStock);
+  document.getElementById("invSubBtnCosts").classList.toggle("active", !isStock);
+  document.getElementById("invSubStockView").style.display = isStock ? "block" : "none";
+  document.getElementById("invSubCostsView").style.display = isStock ? "none" : "block";
+  document.getElementById("invStockBtns").style.display = isStock ? "flex" : "none";
+  document.getElementById("invExpenseBtns").style.display = isStock ? "none" : "flex";
+  if (!isStock) renderExpensesView();
+}
+document.getElementById("invSubBtnStock").addEventListener("click", () => setInvSubTab("stock"));
+document.getElementById("invSubBtnCosts").addEventListener("click", () => setInvSubTab("costs"));
+
+const salesCostCard = document.getElementById("salesCostCard");
+if (salesCostCard) {
+  salesCostCard.addEventListener("click", () => {
+    switchTab("inventory");
+    setInvSubTab("costs");
+    renderInventory();
+  });
 }
 
 function renderInventory() {
@@ -3927,6 +4823,9 @@ function renderInventory() {
   const sigStockEl = document.getElementById("invSigStock");
   if (sigStockEl) {
     sigStockEl.textContent = totals.signature.stock;
+    document.getElementById("invSigFree").textContent = totals.signature.freeStock;
+    document.getElementById("invSigPacked").textContent = totals.signature.packedReserved;
+    document.getElementById("invSigNewNeed").textContent = totals.signature.newDemand;
     document.getElementById("invSigMade").textContent = totals.signature.made;
     document.getElementById("invSigSold").textContent = totals.signature.sold;
     document.getElementById("invSigGuest").textContent = totals.signature.guest;
@@ -3935,27 +4834,32 @@ function renderInventory() {
   const beefStockEl = document.getElementById("invBeefStock");
   if (beefStockEl) {
     beefStockEl.textContent = totals.beef.stock;
+    document.getElementById("invBeefFree").textContent = totals.beef.freeStock;
+    document.getElementById("invBeefPacked").textContent = totals.beef.packedReserved;
+    document.getElementById("invBeefNewNeed").textContent = totals.beef.newDemand;
     document.getElementById("invBeefMade").textContent = totals.beef.made;
     document.getElementById("invBeefSold").textContent = totals.beef.sold;
     document.getElementById("invBeefGuest").textContent = totals.beef.guest;
   }
 
-  // Render recent activity logs
+  // Render stock activity logs (excluding expenses & catalog doc)
+  const stockLogs = allInvLogs.filter(l => l.id !== "_ingredient_catalog" && l.type !== "ingredient_catalog" && l.type !== "expense");
   const listEl = document.getElementById("invLogsList");
   if (listEl) {
-    if (!allInvLogs.length) {
+    if (!stockLogs.length) {
       listEl.innerHTML = '<div class="empty"><div class="icon">&#128230;</div>No inventory activity recorded yet.</div>';
     } else {
-      listEl.innerHTML = allInvLogs.slice(0, 50).map(l => {
+      listEl.innerHTML = stockLogs.slice(0, 60).map(l => {
         const isBeef = l.product === "beef";
         const prodName = isBeef ? "Beef" : "Signature";
         const isGuest = l.type === "guest" || l.tag === "Guest";
         const isProd = l.type === "production" || l.tag === "Production";
-        const tagClass = isGuest ? "tag-guest" : (isProd ? "tag-production" : "tag-recount");
-        const tagLabel = l.tag || (isGuest ? "Guest" : (isProd ? "Production" : "Recount"));
+        const isRealloc = l.type === "reallocate" || l.tag === "Reallocate";
+        const tagClass = isRealloc ? "tag-reallocate" : (isGuest ? "tag-guest" : (isProd ? "tag-production" : "tag-recount"));
+        const tagLabel = l.tag || (isRealloc ? "Reallocate" : (isGuest ? "Guest" : (isProd ? "Production" : "Recount")));
         const isPos = isProd;
-        const sign = isPos ? "+" : (l.qty === 0 ? "" : "-");
-        const qtyClass = isPos ? "positive" : (l.qty === 0 ? "" : "negative");
+        const sign = isRealloc ? "🔄 " : (isPos ? "+" : (l.qty === 0 ? "" : "-"));
+        const qtyClass = isPos ? "positive" : (l.qty === 0 || isRealloc ? "" : "negative");
         const cr = fmtTime(l.createdAt) || "Just now";
         const note = l.note || (isGuest ? "Free pack for guest" : (isProd ? "Production batch" : "Freezer recount"));
 
@@ -3991,6 +4895,10 @@ function renderInventory() {
         });
       });
     }
+  }
+
+  if (activeInvSubTab === "costs") {
+    renderExpensesView();
   }
 }
 
@@ -4182,7 +5090,6 @@ document.getElementById("invSaveBtn").addEventListener("click", async () => {
     saveBtn.textContent = "Updating stock...";
     try {
       if (diff < 0) {
-        // Missing packs -> automatically tag as Guest!
         const missing = Math.abs(diff);
         await invRef.add({
           product: prod,
@@ -4195,7 +5102,6 @@ document.getElementById("invSaveBtn").addEventListener("click", async () => {
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } else if (diff > 0) {
-        // Extra packs found -> log as production adjustment
         await invRef.add({
           product: prod,
           type: "production",
@@ -4207,7 +5113,6 @@ document.getElementById("invSaveBtn").addEventListener("click", async () => {
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } else {
-        // Matches expected
         await invRef.add({
           product: prod,
           type: "audit",
@@ -4230,16 +5135,617 @@ document.getElementById("invSaveBtn").addEventListener("click", async () => {
   }
 });
 
+/* ════════════════════════════════════════
+   INGREDIENT CATALOG, BULK PURCHASES & RECEIPT OCR
+   ════════════════════════════════════════ */
+const DEFAULT_INGREDIENT_CATALOG = [
+  { id: "butter", name: "Butter (Golden Churn / Anchor)", defaultPrice: 16.50, unit: "tin/block", category: "cookies" },
+  { id: "flour", name: "Flour (Tepung Gandum)", defaultPrice: 3.20, unit: "kg", category: "roti" },
+  { id: "eggs", name: "Eggs (Telur - 1 Tray / 30pcs)", defaultPrice: 13.50, unit: "tray", category: "cookies" },
+  { id: "choc_chips", name: "Chocolate Chips (Beryl's)", defaultPrice: 24.00, unit: "pack", category: "cookies" },
+  { id: "nuts", name: "Almonds & Walnuts", defaultPrice: 28.00, unit: "pack", category: "cookies" },
+  { id: "ghee", name: "Ghee / Minyak Sapi", defaultPrice: 18.00, unit: "tin", category: "roti" },
+  { id: "beef_spices", name: "Minced Beef & Spices", defaultPrice: 22.00, unit: "kg", category: "roti" },
+  { id: "sugar_milk", name: "Sugar / Condensed Milk / Salt", defaultPrice: 4.50, unit: "unit", category: "cookies" },
+  { id: "packaging", name: "Jars / Bags / Stickers", defaultPrice: 25.00, unit: "bundle", category: "packaging" }
+];
+let ingredientCatalog = DEFAULT_INGREDIENT_CATALOG.map(x => ({ ...x }));
+let unsubscribeCatalog = null;
+
+function startCatalogListener() {
+  if (unsubscribeCatalog) unsubscribeCatalog();
+  unsubscribeCatalog = invRef.doc("_ingredient_catalog").onSnapshot(doc => {
+    if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
+      ingredientCatalog = doc.data().items.map(x => ({
+        id: String(x.id || "item_" + Math.random().toString(36).slice(2, 7)),
+        name: String(x.name || "Item"),
+        defaultPrice: Number(x.defaultPrice) || 0,
+        unit: String(x.unit || "unit"),
+        category: x.category || "cookies"
+      }));
+    } else {
+      ingredientCatalog = DEFAULT_INGREDIENT_CATALOG.map(x => ({ ...x }));
+    }
+    if (activeInvSubTab === "costs") renderExpensesView();
+  }, err => console.warn("Catalog listener note:", err));
+}
+
+async function saveIngredientCatalogToDb(items) {
+  await invRef.doc("_ingredient_catalog").set({
+    type: "ingredient_catalog",
+    items,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+function renderExpensesView() {
+  const monthExps = filterExpensesByPeriod(allInvLogs, "this-month");
+  const allExps = filterExpensesByPeriod(allInvLogs, "all");
+  const monthSum = monthExps.reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+  const allSum = allExps.reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+
+  const mtEl = document.getElementById("expMonthTotal");
+  if (mtEl) mtEl.textContent = "RM" + monthSum.toFixed(2);
+  const mcEl = document.getElementById("expMonthCount");
+  if (mcEl) mcEl.textContent = `${monthExps.length} purchase${monthExps.length !== 1 ? "s" : ""}`;
+  const atEl = document.getElementById("expAllTotal");
+  if (atEl) atEl.textContent = "RM" + allSum.toFixed(2);
+  const acEl = document.getElementById("expAllCount");
+  if (acEl) acEl.textContent = `${allExps.length} purchase${allExps.length !== 1 ? "s" : ""}`;
+
+  // Catalog Grid
+  const catGrid = document.getElementById("ingredientCatalogGrid");
+  if (catGrid) {
+    catGrid.innerHTML = ingredientCatalog.map(c => {
+      const catEmoji = c.category === "roti" ? "🥟" : (c.category === "packaging" ? "📦" : "🍪");
+      return `<div class="cat-item-tile">
+        <div>
+          <div class="cat-item-name">${catEmoji} ${esc(c.name)}</div>
+          <div class="cat-item-meta">RM${Number(c.defaultPrice).toFixed(2)} / ${esc(c.unit)}</div>
+        </div>
+        <div class="cat-item-actions">
+          <button type="button" class="cat-add-btn" data-cid="${esc(c.id)}">+ Buy</button>
+          <button type="button" class="cat-edit-btn" data-cid="${esc(c.id)}">✏️ Edit</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    catGrid.querySelectorAll(".cat-add-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = ingredientCatalog.find(x => x.id === btn.dataset.cid);
+        openExpenseSheet(item ? [catalogToExpLine(item)] : []);
+      });
+    });
+    catGrid.querySelectorAll(".cat-edit-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openCatalogItemSheet(btn.dataset.cid);
+      });
+    });
+  }
+
+  // Expense Purchase Logs
+  const expList = document.getElementById("expLogsList");
+  if (expList) {
+    if (!allExps.length) {
+      expList.innerHTML = '<div class="empty"><div class="icon">&#129534;</div>No ingredient purchases logged yet.</div>';
+    } else {
+      expList.innerHTML = allExps.slice(0, 50).map(e => {
+        const dStr = e.purchaseDate || (fmtTime(e.createdAt) || "Just now");
+        const itemsDesc = (e.items || []).map(i => `${i.qty}x ${i.name} (RM${Number(i.lineTotal || 0).toFixed(2)})`).join(", ");
+        const taxNote = e.taxApplied > 0 ? ` · Tax +RM${Number(e.taxApplied).toFixed(2)}` : "";
+        return `<div class="inv-log-item">
+          <div class="inv-log-left" style="min-width:0;flex:1;">
+            <span class="inv-tag tag-expense">${e.fromReceipt ? "📸 Receipt" : "🧾 Cost"}</span>
+            <div class="inv-log-meta" style="min-width:0;">
+              <div class="inv-log-title">${esc(e.storeName || "Ingredient Purchase")} &bull; ${esc(dStr)}</div>
+              <div class="inv-log-sub" style="white-space:normal;">${esc(itemsDesc || e.note || "Stock cost")}${esc(taxNote)}${e.note ? " — " + esc(e.note) : ""}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="inv-log-qty negative">-RM${(Number(e.totalCost) || 0).toFixed(2)}</span>
+            <button type="button" class="exp-del-btn" data-id="${e.id}" title="Delete expense" style="background:none;border:none;color:var(--text-mute);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px;">&times;</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      expList.querySelectorAll(".exp-del-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const doc = allInvLogs.find(x => x.id === btn.dataset.id);
+          if (!doc) return;
+          const ok = await showConfirm("Delete stock purchase?", `${doc.storeName || "Purchase"} (-RM${(Number(doc.totalCost) || 0).toFixed(2)})`, true);
+          if (!ok) return;
+          try {
+            await invRef.doc(doc.id).delete();
+          } catch (err) {
+            alert("Could not delete: " + (err.message || "Check connection"));
+          }
+        });
+      });
+    }
+  }
+}
+
+/* ── Catalog Item Editor Sheet ── */
+let editingCatalogId = null;
+function openCatalogItemSheet(cid) {
+  editingCatalogId = cid || null;
+  const item = cid ? ingredientCatalog.find(x => x.id === cid) : null;
+  document.getElementById("catSheetTitle").textContent = item ? "✏️ Edit Fixed Item & Price" : "+ Add New Catalog Item";
+  document.getElementById("catNameInput").value = item ? item.name : "";
+  document.getElementById("catPriceInput").value = item ? Number(item.defaultPrice).toFixed(2) : "";
+  document.getElementById("catUnitInput").value = item ? (item.unit || "unit") : "unit";
+  const catVal = item ? (item.category || "cookies") : "cookies";
+  document.querySelectorAll('input[name="catCategory"]').forEach(r => { r.checked = r.value === catVal; });
+  document.querySelectorAll("#catCategoryGroup label").forEach(l => l.classList.toggle("checked", l.querySelector("input").checked));
+  document.getElementById("catDeleteBtn").style.display = item ? "block" : "none";
+  document.getElementById("catalogItemSheet").classList.add("open");
+}
+function closeCatalogItemSheet() {
+  document.getElementById("catalogItemSheet").classList.remove("open");
+  editingCatalogId = null;
+}
+document.getElementById("catItemScrim").addEventListener("click", closeCatalogItemSheet);
+document.getElementById("catCancelBtn").addEventListener("click", closeCatalogItemSheet);
+document.getElementById("btnOpenAddCatalog").addEventListener("click", () => openCatalogItemSheet(null));
+document.querySelectorAll('input[name="catCategory"]').forEach(r => {
+  r.addEventListener("change", () => {
+    document.querySelectorAll("#catCategoryGroup label").forEach(l => l.classList.toggle("checked", l.querySelector("input").checked));
+  });
+});
+
+document.getElementById("catSaveBtn").addEventListener("click", async () => {
+  const name = document.getElementById("catNameInput").value.trim();
+  const price = Math.max(0, Math.round((Number(document.getElementById("catPriceInput").value) || 0) * 100) / 100);
+  const unit = document.getElementById("catUnitInput").value.trim() || "unit";
+  const catEl = document.querySelector('input[name="catCategory"]:checked');
+  const category = catEl ? catEl.value : "cookies";
+  if (!name) { alert("Enter an item name."); return; }
+
+  const nextCatalog = ingredientCatalog.map(x => ({ ...x }));
+  if (editingCatalogId) {
+    const idx = nextCatalog.findIndex(x => x.id === editingCatalogId);
+    if (idx >= 0) nextCatalog[idx] = { ...nextCatalog[idx], name, defaultPrice: price, unit, category };
+  } else {
+    nextCatalog.push({
+      id: "cat_" + Date.now().toString(36),
+      name,
+      defaultPrice: price,
+      unit,
+      category
+    });
+  }
+  const btn = document.getElementById("catSaveBtn");
+  btn.disabled = true;
+  try {
+    await saveIngredientCatalogToDb(nextCatalog);
+    closeCatalogItemSheet();
+  } catch (err) {
+    alert("Could not save catalog item: " + (err.message || "Check connection"));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("catDeleteBtn").addEventListener("click", async () => {
+  if (!editingCatalogId) return;
+  const item = ingredientCatalog.find(x => x.id === editingCatalogId);
+  const ok = await showConfirm("Delete catalog item?", item ? item.name : "", true);
+  if (!ok) return;
+  const nextCatalog = ingredientCatalog.filter(x => x.id !== editingCatalogId);
+  try {
+    await saveIngredientCatalogToDb(nextCatalog);
+    closeCatalogItemSheet();
+  } catch (err) {
+    alert("Could not delete: " + (err.message || "Check connection"));
+  }
+});
+
+/* ── Expense Purchase & Receipt OCR Verification Sheet ── */
+let expLines = [];
+let expFromReceipt = false;
+
+function catalogToExpLine(c) {
+  return {
+    name: c.name,
+    matchedCatalogId: c.id,
+    qty: 1,
+    unitPrice: Number(c.defaultPrice) || 0,
+    lineTotal: Number(c.defaultPrice) || 0,
+    included: true,
+    reason: "Catalog item"
+  };
+}
+
+function populateExpCatalogDropdown() {
+  const sel = document.getElementById("expQuickCatalogSelect");
+  if (!sel) return;
+  sel.innerHTML = '<option value="">+ Add from Catalog...</option>' +
+    ingredientCatalog.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (RM${Number(c.defaultPrice).toFixed(2)})</option>`).join("");
+}
+
+function openExpenseSheet(initialLines) {
+  populateExpCatalogDropdown();
+  expLines = (initialLines && initialLines.length) ? initialLines.map(x => ({ ...x })) : [
+    { name: "", matchedCatalogId: null, qty: 1, unitPrice: 0, lineTotal: 0, included: true, reason: "" }
+  ];
+  expFromReceipt = false;
+  document.getElementById("expStoreInput").value = "";
+  document.getElementById("expDateInput").value = toInputDate(new Date());
+  document.getElementById("expNoteInput").value = "";
+  document.getElementById("expTaxModeSelect").value = "none";
+  document.getElementById("expTaxAmtInput").value = "0.00";
+  document.getElementById("expRoundingInput").value = "0.00";
+  document.getElementById("expConfirmCheck").checked = false;
+  document.getElementById("receiptScanStatus").textContent = "";
+  document.getElementById("receiptPreviewWrap").style.display = "none";
+  document.getElementById("receiptPasteWrap").style.display = "none";
+  document.getElementById("receiptPasteInput").value = "";
+  document.getElementById("receiptRawOcrText").style.display = "none";
+  document.getElementById("btnToggleRawOcr").style.display = "none";
+
+  renderExpLines();
+  document.getElementById("expenseSheet").classList.add("open");
+}
+
+function closeExpenseSheet() {
+  document.getElementById("expenseSheet").classList.remove("open");
+}
+
+document.getElementById("btnOpenAddExpense").addEventListener("click", () => openExpenseSheet([]));
+document.getElementById("expScrim").addEventListener("click", closeExpenseSheet);
+document.getElementById("expCloseBtn").addEventListener("click", closeExpenseSheet);
+document.getElementById("expCancelBtn").addEventListener("click", closeExpenseSheet);
+
+document.getElementById("expQuickCatalogSelect").addEventListener("change", ev => {
+  const cid = ev.target.value;
+  if (!cid) return;
+  const item = ingredientCatalog.find(x => x.id === cid);
+  if (item) {
+    // Replace single empty blank line if untouched
+    if (expLines.length === 1 && !expLines[0].name && expLines[0].lineTotal === 0) {
+      expLines = [catalogToExpLine(item)];
+    } else {
+      expLines.push(catalogToExpLine(item));
+    }
+    renderExpLines();
+  }
+  ev.target.value = "";
+});
+
+document.getElementById("btnAddBlankExpLine").addEventListener("click", () => {
+  expLines.push({ name: "", matchedCatalogId: null, qty: 1, unitPrice: 0, lineTotal: 0, included: true, reason: "" });
+  renderExpLines();
+});
+
+function computeExpReconciliation() {
+  let selectedSub = 0, excludedSub = 0;
+  expLines.forEach(l => {
+    const t = Math.max(0, Number(l.lineTotal) || 0);
+    if (l.included) selectedSub += t;
+    else excludedSub += t;
+  });
+  selectedSub = Math.round(selectedSub * 100) / 100;
+  excludedSub = Math.round(excludedSub * 100) / 100;
+  const allItemsSub = selectedSub + excludedSub;
+
+  const taxMode = document.getElementById("expTaxModeSelect").value;
+  const taxAmt = Math.max(0, Number(document.getElementById("expTaxAmtInput").value) || 0);
+  const rounding = Number(document.getElementById("expRoundingInput").value) || 0;
+
+  let taxApplied = 0;
+  let explain = "";
+  if (taxMode === "none" || taxAmt <= 0) {
+    taxApplied = 0;
+    explain = taxAmt > 0 ? "Tax set to None (RM0.00 added)." : "No tax added.";
+  } else if (taxMode === "included_in_items") {
+    taxApplied = 0;
+    explain = `Tax (RM${taxAmt.toFixed(2)}) is already inside item prices — not added again.`;
+  } else if (taxMode === "added_after_subtotal") {
+    if (allItemsSub > 0 && excludedSub > 0) {
+      taxApplied = Math.round((taxAmt * (selectedSub / allItemsSub)) * 100) / 100;
+      explain = `Proportional tax applied: RM${taxApplied.toFixed(2)} of RM${taxAmt.toFixed(2)} (excluded items' tax skipped).`;
+    } else {
+      taxApplied = Math.round(taxAmt * 100) / 100;
+      explain = `Tax added after subtotal: +RM${taxApplied.toFixed(2)}.`;
+    }
+  } else if (taxMode === "add_full_tax") {
+    taxApplied = Math.round(taxAmt * 100) / 100;
+    explain = `Full tax added: +RM${taxApplied.toFixed(2)}.`;
+  }
+
+  const finalTotal = Math.max(0, Math.round((selectedSub + taxApplied + rounding) * 100) / 100);
+
+  document.getElementById("expSelectedSubOut").textContent = "RM" + selectedSub.toFixed(2);
+  const exclRow = document.getElementById("expExcludedRow");
+  if (excludedSub > 0) {
+    exclRow.style.display = "flex";
+    document.getElementById("expExcludedOut").textContent = "RM" + excludedSub.toFixed(2);
+  } else {
+    exclRow.style.display = "none";
+  }
+  document.getElementById("expTaxExplain").textContent = explain;
+  document.getElementById("expFinalTotalOut").textContent = "RM" + finalTotal.toFixed(2);
+  return { selectedSub, excludedSub, taxApplied, rounding, finalTotal };
+}
+
+["expTaxModeSelect", "expTaxAmtInput", "expRoundingInput"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", computeExpReconciliation);
+  if (el) el.addEventListener("change", computeExpReconciliation);
+});
+
+function renderExpLines() {
+  const listEl = document.getElementById("expLinesList");
+  if (!listEl) return;
+
+  listEl.innerHTML = expLines.map((l, idx) => {
+    const pill = l.included
+      ? `<span class="exp-pill needed">✓ Include</span>`
+      : `<span class="exp-pill skip">Skip / Personal</span>`;
+    return `<div class="exp-line-row ${l.included ? "" : "excluded"}" data-idx="${idx}">
+      <div class="exp-line-top">
+        <input type="checkbox" class="exp-chk" data-idx="${idx}" ${l.included ? "checked" : ""} title="Include in business cost">
+        <input type="text" class="exp-name-inp" data-idx="${idx}" value="${esc(l.name)}" placeholder="Item name (e.g. Butter, Flour, Eggs)" style="flex:1;padding:6px 9px;font-size:13.5px;font-weight:600;border-radius:8px;">
+        ${pill}
+        <button type="button" class="exp-rm-line" data-idx="${idx}" title="Remove row" style="background:none;border:none;color:var(--text-mute);font-size:18px;cursor:pointer;padding:0 4px;">&times;</button>
+      </div>
+      <div class="exp-line-fields">
+        <div>
+          <label>Qty</label>
+          <input type="number" class="exp-qty-inp" data-idx="${idx}" min="0.01" step="any" value="${l.qty}">
+        </div>
+        <div>
+          <label>Unit Price (RM)</label>
+          <input type="number" class="exp-unit-inp" data-idx="${idx}" min="0" step="0.01" value="${Number(l.unitPrice || 0).toFixed(2)}">
+        </div>
+        <div>
+          <label>Bulk / Line Total (RM)</label>
+          <input type="number" class="exp-total-inp" data-idx="${idx}" min="0" step="0.01" value="${Number(l.lineTotal || 0).toFixed(2)}" style="font-weight:700;color:var(--accent-deep);">
+        </div>
+      </div>
+      ${l.reason ? `<div style="font-size:10.5px;color:var(--text-mute);">${esc(l.reason)}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  listEl.querySelectorAll(".exp-chk").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const i = Number(chk.dataset.idx);
+      expLines[i].included = chk.checked;
+      renderExpLines();
+    });
+  });
+  listEl.querySelectorAll(".exp-name-inp").forEach(inp => {
+    inp.addEventListener("input", () => {
+      expLines[Number(inp.dataset.idx)].name = inp.value;
+    });
+  });
+  listEl.querySelectorAll(".exp-qty-inp").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.idx);
+      const q = Math.max(0, Number(inp.value) || 0);
+      expLines[i].qty = q;
+      expLines[i].lineTotal = Math.round(q * (Number(expLines[i].unitPrice) || 0) * 100) / 100;
+      const row = inp.closest(".exp-line-row");
+      const totInp = row ? row.querySelector(".exp-total-inp") : null;
+      if (totInp) totInp.value = expLines[i].lineTotal.toFixed(2);
+      computeExpReconciliation();
+    });
+  });
+  listEl.querySelectorAll(".exp-unit-inp").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.idx);
+      const u = Math.max(0, Number(inp.value) || 0);
+      expLines[i].unitPrice = u;
+      expLines[i].lineTotal = Math.round((Number(expLines[i].qty) || 1) * u * 100) / 100;
+      const row = inp.closest(".exp-line-row");
+      const totInp = row ? row.querySelector(".exp-total-inp") : null;
+      if (totInp) totInp.value = expLines[i].lineTotal.toFixed(2);
+      computeExpReconciliation();
+    });
+  });
+  listEl.querySelectorAll(".exp-total-inp").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.idx);
+      const t = Math.max(0, Number(inp.value) || 0);
+      expLines[i].lineTotal = t;
+      const q = Number(expLines[i].qty) || 1;
+      if (q > 0) {
+        expLines[i].unitPrice = Math.round((t / q) * 100) / 100;
+        const row = inp.closest(".exp-line-row");
+        const uInp = row ? row.querySelector(".exp-unit-inp") : null;
+        if (uInp) uInp.value = expLines[i].unitPrice.toFixed(2);
+      }
+      computeExpReconciliation();
+    });
+  });
+  listEl.querySelectorAll(".exp-rm-line").forEach(btn => {
+    btn.addEventListener("click", () => {
+      expLines.splice(Number(btn.dataset.idx), 1);
+      renderExpLines();
+    });
+  });
+
+  computeExpReconciliation();
+}
+
+/* ── Receipt Photo Compression & /api/receipt Extraction ── */
+function compressReceiptFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image format."));
+      img.onload = () => {
+        const maxDim = 1600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function runReceiptExtraction(payload) {
+  const statusEl = document.getElementById("receiptScanStatus");
+  statusEl.textContent = "⏳ Reading receipt...";
+  try {
+    const res = await fetch("/api/receipt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...payload,
+        catalogItems: ingredientCatalog.map(c => ({ id: c.id, name: c.name, category: c.category, defaultPrice: c.defaultPrice }))
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      throw new Error(data.error || "Extraction failed");
+    }
+
+    expFromReceipt = true;
+    if (data.storeName) document.getElementById("expStoreInput").value = data.storeName;
+    if (data.receiptDate) document.getElementById("expDateInput").value = data.receiptDate;
+    if (data.rawText) {
+      document.getElementById("receiptRawOcrText").textContent = data.rawText;
+      document.getElementById("btnToggleRawOcr").style.display = "inline-block";
+    }
+    if (data.notes) document.getElementById("expNoteInput").value = data.notes;
+
+    expLines = (data.items || []).map(it => ({
+      name: it.name || "Item",
+      matchedCatalogId: it.matchedCatalogId || null,
+      qty: Number(it.qty) > 0 ? Number(it.qty) : 1,
+      unitPrice: Number(it.unitPrice) || 0,
+      lineTotal: Number(it.lineTotal) || 0,
+      included: Boolean(it.isNeeded),
+      reason: it.reason || (it.isNeeded ? "Extracted ingredient" : "Skipped non-business item")
+    }));
+
+    document.getElementById("expTaxModeSelect").value = data.taxMode || "none";
+    document.getElementById("expTaxAmtInput").value = (Number(data.taxAmount) || 0).toFixed(2);
+    document.getElementById("expRoundingInput").value = (Number(data.rounding) || 0).toFixed(2);
+    document.getElementById("expConfirmCheck").checked = false;
+
+    renderExpLines();
+    statusEl.textContent = `✓ Extracted ${expLines.length} item${expLines.length !== 1 ? "s" : ""} — please confirm below!`;
+  } catch (err) {
+    console.error("Receipt scan error:", err);
+    statusEl.textContent = "⚠️ " + (err.message || "Could not read receipt.");
+  }
+}
+
+document.getElementById("btnSnapReceipt").addEventListener("click", () => document.getElementById("receiptFileInput").click());
+document.getElementById("btnUploadReceipt").addEventListener("click", () => document.getElementById("receiptGalleryInput").click());
+document.getElementById("btnToggleReceiptText").addEventListener("click", () => {
+  const w = document.getElementById("receiptPasteWrap");
+  w.style.display = w.style.display === "none" ? "block" : "none";
+});
+document.getElementById("btnToggleRawOcr").addEventListener("click", () => {
+  const pre = document.getElementById("receiptRawOcrText");
+  pre.style.display = pre.style.display === "none" ? "block" : "none";
+});
+document.getElementById("receiptPreviewImg").addEventListener("click", ev => {
+  ev.target.classList.toggle("zoomed");
+});
+
+async function handleReceiptFileSelected(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  try {
+    const dataUrl = await compressReceiptFile(file);
+    const imgEl = document.getElementById("receiptPreviewImg");
+    imgEl.src = dataUrl;
+    imgEl.classList.remove("zoomed");
+    document.getElementById("receiptPreviewWrap").style.display = "block";
+    await runReceiptExtraction({ imageBase64: dataUrl, mimeType: "image/jpeg" });
+  } catch (err) {
+    document.getElementById("receiptScanStatus").textContent = "⚠️ " + (err.message || "Image error");
+  }
+}
+document.getElementById("receiptFileInput").addEventListener("change", handleReceiptFileSelected);
+document.getElementById("receiptGalleryInput").addEventListener("change", handleReceiptFileSelected);
+
+document.getElementById("btnExtractReceiptText").addEventListener("click", async () => {
+  const txt = document.getElementById("receiptPasteInput").value.trim();
+  if (!txt) { alert("Paste receipt text first."); return; }
+  await runReceiptExtraction({ receiptText: txt });
+});
+
+document.getElementById("expSaveBtn").addEventListener("click", async () => {
+  const selected = expLines.filter(l => l.included && (l.name.trim() || Number(l.lineTotal) > 0));
+  if (!selected.length) {
+    alert("Include at least one business item with a name or amount.");
+    return;
+  }
+  if (!document.getElementById("expConfirmCheck").checked) {
+    alert("Please tick the confirmation checkbox to confirm items, prices, and tax match.");
+    return;
+  }
+  const recon = computeExpReconciliation();
+  const storeName = document.getElementById("expStoreInput").value.trim() || "Stock Purchase";
+  const purchaseDate = document.getElementById("expDateInput").value || toInputDate(new Date());
+  const note = document.getElementById("expNoteInput").value.trim();
+  const btn = document.getElementById("expSaveBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  try {
+    await invRef.add({
+      type: "expense",
+      tag: "Cost",
+      storeName,
+      purchaseDate,
+      items: selected.map(l => ({
+        name: l.name.trim() || "Ingredient",
+        matchedCatalogId: l.matchedCatalogId || null,
+        qty: Number(l.qty) || 1,
+        unitPrice: Number(l.unitPrice) || 0,
+        lineTotal: Number(l.lineTotal) || 0
+      })),
+      subtotal: recon.selectedSub,
+      excludedSubtotal: recon.excludedSub,
+      taxMode: document.getElementById("expTaxModeSelect").value,
+      taxApplied: recon.taxApplied,
+      rounding: recon.rounding,
+      totalCost: recon.finalTotal,
+      fromReceipt: expFromReceipt,
+      note,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    closeExpenseSheet();
+  } catch (err) {
+    console.error("Save expense error:", err);
+    alert("Could not save purchase cost: " + (err.message || "Check connection"));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save Purchase Cost";
+  }
+});
+
 /* ── Auth & Live listener ── */
 let unsubscribeOrders = null;
 let unsubscribeInventory = null;
 
 function startInventoryListener() {
   if (unsubscribeInventory) unsubscribeInventory();
-  unsubscribeInventory = invRef.orderBy("createdAt", "desc").limit(300).onSnapshot(
+  unsubscribeInventory = invRef.orderBy("createdAt", "desc").limit(500).onSnapshot(
     snap => {
       allInvLogs = snap.docs.map(d => ({id: d.id, ...d.data()}));
       if (document.getElementById("timelineView").classList.contains("active")) renderTimeline();
+      if (document.getElementById("salesView").classList.contains("active")) renderSales();
       renderInventory();
       updateKitchenSummary(allOrders);
     },
@@ -4353,10 +5859,12 @@ auth.onAuthStateChanged(user => {
     updateNotifBtnState();
     startOrdersListener();
     startInventoryListener();
+    startCatalogListener();
   } else {
     if (inactivityTimer) clearTimeout(inactivityTimer);
     stopOrdersListener();
     stopInventoryListener();
+    if (unsubscribeCatalog) { unsubscribeCatalog(); unsubscribeCatalog = null; }
     mainApp.style.display = "none";
     overlay.style.display = "flex";
     if (pendingAuthError && errEl) {
