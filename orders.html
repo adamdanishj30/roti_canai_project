@@ -993,6 +993,7 @@ textarea{resize:vertical;min-height:50px}
     <div class="brand"><h1>jar&amp;maz <span>homemade</span></h1></div>
     <div class="header-right">
       <span class="conn" id="connStatus"><span class="dot"></span><span id="connLabel">Connecting</span></span>
+      <a href="edit" class="btn-signout" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="Edit Main Website Pictures">🖼️ Site Photos</a>
       <button class="btn-signout" id="btnSignOut" type="button" title="Sign out of Family Portal">&#x21AA; Sign Out</button>
     </div>
   </div>
@@ -1045,12 +1046,13 @@ textarea{resize:vertical;min-height:50px}
           <input type="text" id="custName" placeholder="Nana" required autocomplete="off">
           <div class="name-suggest" id="nameSuggest"></div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:4px;">
+        <div style="font-size:11.5px;color:var(--text-mute);margin:12px 0 4px;">Fill at least <b>one</b>: Phone number <b>or</b> WhatsApp ID / @username</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;margin-bottom:4px;">
           <label for="custPhone" style="margin:0;">Phone / WhatsApp</label>
           <a id="btnOpenWaEntry" href="#" target="_blank" rel="noopener" style="display:none;color:#25D366;font-size:12px;font-weight:700;text-decoration:none;padding:2px 8px;background:rgba(37,211,102,0.12);border-radius:6px;border:1px solid rgba(37,211,102,0.3);">💬 Masuk WhatsApp →</a>
         </div>
-        <input type="text" id="custPhone" placeholder="+601X-XXXXXXX / No Telefon" required>
-        <label for="custWaId" style="margin-top:10px;">WhatsApp ID / Username (Pilihan)</label>
+        <input type="text" id="custPhone" placeholder="+601X-XXXXXXX / No Telefon">
+        <label for="custWaId" style="margin-top:10px;">WhatsApp ID / @username</label>
         <input type="text" id="custWaId" placeholder="@username / WhatsApp ID (contoh: @nana_99)">
         <label>Items</label>
         <div class="item-row"><div><div class="item-name">Signature</div><div class="item-price-row"><button type="button" class="price-pill-btn" data-form="entry" data-item="signature" id="entry-price-pill-signature" title="Tap to change price"><span class="ppb-text">RM8.00</span> <span class="ppb-icon">✏️ Edit</span></button> <span class="item-subdesc" style="font-size:12px;color:var(--text-mute);">- 5 pieces</span></div></div><div class="stepper"><button type="button" data-item="signature" data-delta="-1">-</button><span id="qty-signature">0</span><button type="button" data-item="signature" data-delta="1">+</button></div></div>
@@ -1189,6 +1191,7 @@ textarea{resize:vertical;min-height:50px}
         <button class="inv-btn prod-btn" id="btnAddProduction">+ Add Made</button>
         <button class="inv-btn guest-btn" id="btnLogGuest">🎁 Give to Guest</button>
         <button class="inv-btn audit-btn" id="btnAuditCount">📋 Recount Freezer</button>
+        <button class="inv-btn audit-btn" id="btnQuickScanReceipt" style="border-color:var(--gold);color:var(--gold-deep);">📸 Scan Receipt</button>
       </div>
       <div class="inv-quick-btns" id="invExpenseBtns" style="display:none;">
         <button class="inv-btn prod-btn" id="btnOpenAddExpense">+ Log Purchase / Scan Receipt</button>
@@ -1282,6 +1285,18 @@ textarea{resize:vertical;min-height:50px}
 
     <!-- Sub-view 2: Ingredients & Stock Purchases -->
     <div id="invSubCostsView" style="display:none;">
+      <!-- Direct Receipt Photo / Upload Card -->
+      <div class="receipt-upload-bar" style="justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div style="font-weight:700;font-size:14px;color:var(--text);">📸 Snap or Upload Supplier Receipt</div>
+          <div style="font-size:12px;color:var(--text-mute);">Extracts ingredients, skips personal items (e.g. toothbrush), and detects SST placement before/after total.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="inv-btn prod-btn" id="btnDirectSnapReceipt">📸 Take Photo</button>
+          <button type="button" class="inv-btn audit-btn" id="btnDirectUploadReceipt">🖼️ Upload Photo</button>
+          <button type="button" class="inv-btn audit-btn" id="btnDirectManualExpense">+ Manual / Bulk</button>
+        </div>
+      </div>
       <div class="exp-summary-strip">
         <div class="exp-stat-card">
           <div class="exp-stat-lbl">This Month Stock Cost</div>
@@ -1444,7 +1459,7 @@ let activePriceConfig={form:"entry",itemId:"signature"};
 const STATUS_FLOW=["new","packed","done"],STATUS_LABEL={new:"New",packed:"Packed"};
 let qty={signature:0,beef:0,bundle:0,cookies:0},activeFilter="all",allOrders=[],selectedId=null;
 let customerDirectory=new Map();
-function buildCustomerDirectory(){const map=new Map();allOrders.forEach(o=>{const key=(o.customerName||"").trim().toLowerCase();if(!key||map.has(key))return;map.set(key,{name:o.customerName,phone:o.phone||"",fulfilment:o.fulfilment,address:o.address||"",deliveryCost:o.deliveryCost||0});});return map;}
+function buildCustomerDirectory(){const map=new Map();allOrders.forEach(o=>{const key=(o.customerName||"").trim().toLowerCase();if(!key||map.has(key))return;map.set(key,{name:o.customerName,phone:o.phone||"",whatsappId:o.whatsappId||"",fulfilment:o.fulfilment,address:o.address||"",deliveryCost:o.deliveryCost||0});});return map;}
 
 /* ── Utils ── */
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -2192,7 +2207,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
           return {id,name:PRICES[id].name,price:customP,defaultPrice:PRICES[id].price,qty:q};
         });
   if(!name){showError("Enter customer name.");return;}
-  if(!phone){showError("Enter phone number.");return;}
+  if(!phone&&!whatsappId){showError("Enter phone number or WhatsApp ID / @username.");return;}
   if(!items.length){showError("Add at least one item.");return;}
   if(fulfil==="delivery"&&!address){showError("Enter delivery address.");return;}
   const itemSubtotal=items.reduce((s,i)=>s+i.price*i.qty,0);
@@ -3426,7 +3441,7 @@ function renderAgendaCard(o, isDelivery) {
         ${o.phone ? `
           <a href="https://wa.me/${rawPhone}" target="_blank" rel="noopener" class="agenda-wa-btn">
             💬 WhatsApp
-          </a>` : ''}
+          </a>` : (o.whatsappId ? `<span class="agenda-wa-btn" style="cursor:default;">💬 ${esc(o.whatsappId)}</span>` : '')}
         ${statusActionHtml}
       </div>
     </div>`;
@@ -5392,6 +5407,14 @@ function closeExpenseSheet() {
 }
 
 document.getElementById("btnOpenAddExpense").addEventListener("click", () => openExpenseSheet([]));
+const _qsr = document.getElementById("btnQuickScanReceipt");
+if (_qsr) _qsr.addEventListener("click", () => { setInvSubTab("costs"); openExpenseSheet([]); });
+const _dsr = document.getElementById("btnDirectSnapReceipt");
+if (_dsr) _dsr.addEventListener("click", () => { openExpenseSheet([]); document.getElementById("receiptFileInput").click(); });
+const _dur = document.getElementById("btnDirectUploadReceipt");
+if (_dur) _dur.addEventListener("click", () => { openExpenseSheet([]); document.getElementById("receiptGalleryInput").click(); });
+const _dme = document.getElementById("btnDirectManualExpense");
+if (_dme) _dme.addEventListener("click", () => openExpenseSheet([]));
 document.getElementById("expScrim").addEventListener("click", closeExpenseSheet);
 document.getElementById("expCloseBtn").addEventListener("click", closeExpenseSheet);
 document.getElementById("expCancelBtn").addEventListener("click", closeExpenseSheet);

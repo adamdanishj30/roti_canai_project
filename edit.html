@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#C7401F">
+<title>jar&amp;maz homemade — Website Photo Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF8F3;--surface:#FFFFFF;--surface-2:#F4EFE7;--border:#EAE0D3;
+  --text:#1F1B16;--text-soft:#574D42;--text-mute:#8A7B68;
+  --accent:#C7401F;--accent-deep:#A5341A;--gold:#D9A24B;--gold-deep:#A8751F;
+  --success:#3E9B62;--success-bg:#EDF7F0;--radius:14px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#181410;--surface:#221D17;--surface-2:#2C251E;--border:#3B3228;
+    --text:#F5EDE0;--text-soft:#CFC2B2;--text-mute:#8E8070;
+    --accent:#E2703A;--accent-deep:#C7401F;--gold:#E5B75B;--gold-deep:#D9A24B;
+    --success:#52B87A;--success-bg:#1D3326;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Work Sans',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:96px}
+header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.hdr-in{max-width:980px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:'Fraunces',serif;font-size:20px;color:var(--accent-deep)}
+.brand h1 span{color:var(--text);font-weight:600}
+.brand small{display:block;font-size:11.5px;color:var(--text-mute)}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-pill{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.nav-pill:hover{border-color:var(--accent);color:var(--accent-deep)}
+main{max-width:980px;margin:0 auto;padding:18px 16px}
+.intro-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.intro-card h2{font-family:'Fraunces',serif;font-size:19px;margin-bottom:4px}
+.intro-card p{font-size:13px;color:var(--text-mute);line-height:1.45}
+.sec-title{font-family:'Fraunces',serif;font-size:18px;margin:20px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sec-sub{font-size:13px;color:var(--text-mute);margin-bottom:14px}
+.slots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px}
+.slot-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
+.slot-card.dirty{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 25%,transparent)}
+.slot-img-wrap{position:relative;aspect-ratio:4/3;background:var(--surface-2);overflow:hidden;display:grid;place-items:center}
+.slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.slot-badge{position:absolute;top:8px;left:8px;background:rgba(31,27,22,.78);color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px}
+.slot-badge.changed{background:var(--gold);color:#2b2118}
+.slot-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between}
+.slot-name{font-weight:700;font-size:14.5px}
+.slot-desc{font-size:12px;color:var(--text-mute)}
+.slot-btns{display:flex;gap:8px;margin-top:4px}
+.btn{border:none;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff;flex:1}
+.btn-primary:hover{background:var(--accent-deep)}
+.btn-soft{background:var(--surface-2);color:var(--text-soft);border:1px solid var(--border)}
+.btn-soft:hover{border-color:var(--accent);color:var(--text)}
+.btn-danger{background:transparent;color:#C0392B;border:1px solid color-mix(in srgb,#C0392B 45%,var(--border))}
+.add-photo-drop{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--surface));border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;margin-bottom:14px;transition:background .15s}
+.add-photo-drop:hover{background:color-mix(in srgb,var(--gold) 15%,var(--surface))}
+.gallery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px}
+.gal-edit-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.gal-edit-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gal-edit-fields{padding:12px;display:flex;flex-direction:column;gap:8px}
+.gal-edit-fields input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit}
+.publish-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;z-index:30;box-shadow:0 -8px 25px rgba(0,0,0,.08)}
+.publish-bar-in{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pub-status{font-size:13px;font-weight:600;color:var(--text-soft)}
+.pub-btn{background:var(--success);color:#fff;border:none;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.pub-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Auth Overlay */
+#authOverlay{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:min(380px,100%);padding:30px 24px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.08)}
+.auth-logo{font-family:'Fraunces',serif;font-size:24px;color:var(--accent-deep);margin-bottom:6px}
+.auth-logo span{color:var(--text)}
+.auth-error{background:color-mix(in srgb,#C0392B 10%,var(--surface));border:1px solid #C0392B;color:#C0392B;font-size:12.5px;padding:10px;border-radius:8px;margin-bottom:14px;text-align:left;display:none}
+.auth-submit{width:100%;border:none;background:var(--accent);color:#fff;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* Token Sheet */
+#tokenSheet{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
+#tokenSheet.open{display:flex}
+.token-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:460px;width:100%;padding:20px}
+.token-box h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:6px}
+.token-box p{font-size:13px;color:var(--text-mute);line-height:1.45;margin-bottom:12px}
+.token-box input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">jar&amp;maz <span>photo studio</span></div>
+    <p style="font-size:13px;color:var(--text-mute);margin-bottom:20px;">Sign in with your family Google account to add or change pictures on jarmazhomemade.com.</p>
+    <div class="auth-error" id="authError"></div>
+    <button type="button" class="auth-submit" id="authSubmitBtn">Sign in with Google</button>
+    <p style="font-size:11.5px;color:var(--text-mute);margin-top:14px;">🔒 Protected by Family Portal Allowlist</p>
+  </div>
+</div>
+
+<div id="tokenSheet">
+  <div class="token-box">
+    <h3>🔑 One-Time GitHub Publish Setup</h3>
+    <p>To push new photos live from your browser directly to <b>adamdanishj30/roti_canai_project</b>, paste a GitHub Personal Access Token (with repo write access). It stays saved only in this browser.</p>
+    <input type="password" id="ghTokenInput" placeholder="ghp_... or github_pat_...">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="btn btn-soft" id="tokCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="tokSaveBtn">Save &amp; Publish Now</button>
+    </div>
+  </div>
+</div>
+
+<div id="mainApp" style="display:none">
+  <header>
+    <div class="hdr-in">
+      <div class="brand">
+        <h1>jar&amp;maz <span>photo studio</span></h1>
+        <small>Add or replace pictures shown on jarmazhomemade.com</small>
+      </div>
+      <div class="hdr-actions">
+        <a href="orders" class="nav-pill">📋 Orders Portal</a>
+        <a href="/" target="_blank" rel="noopener" class="nav-pill">🌐 View Live Site</a>
+        <button type="button" class="nav-pill" id="btnSignOut">↪ Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro-card">
+      <div>
+        <h2>Easy Website Photo Manager</h2>
+        <p>Tap <b>📷 Change Photo</b> on any product or banner, or <b>+ Add New Photo</b> to showcase extra pictures in the Kitchen Gallery on the main website. When ready, tap <b>Publish Live</b> below.</p>
+      </div>
+      <button type="button" class="btn btn-soft" id="btnClearGhToken" style="display:none;font-size:11.5px;">🔑 Reset Publish Key</button>
+    </div>
+
+    <div class="sec-title">
+      <span>1. Menu &amp; Hero Pictures</span>
+    </div>
+    <p class="sec-sub">Replace any existing product card or banner picture on the homepage.</p>
+    <div class="slots-grid" id="slotsGrid"></div>
+
+    <div class="sec-title" style="margin-top:28px;">
+      <span>2. Kitchen Gallery (Extra Website Photos)</span>
+    </div>
+    <p class="sec-sub">Add new photos here — they automatically appear in the "📸 From Our Kitchen" gallery on the main website.</p>
+
+    <input type="file" id="addGalleryFileInput" accept="image/*" multiple style="display:none">
+    <div class="add-photo-drop" id="addGalleryDrop">
+      <div style="font-size:26px;margin-bottom:4px;">📸 +</div>
+      <div style="font-weight:700;font-size:14px;">Tap to Add New Photo(s) to Website</div>
+      <div style="font-size:12px;color:var(--text-mute);margin-top:2px;">Supports phone camera, gallery JPG/PNG/WebP (automatically resized for fast loading)</div>
+    </div>
+
+    <div class="gallery-list" id="galleryList"></div>
+  </main>
+
+  <div class="publish-bar">
+    <div class="publish-bar-in">
+      <div class="pub-status" id="pubStatus">Ready — no unpublished changes</div>
+      <button type="button" class="pub-btn" id="btnPublishLive" disabled>🚀 Publish Live to Website</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js" integrity="sha384-v3Z/Xdw1sCeo6M/geW7sn1Lt9obIm7MhAk8laVV+rvYFmzuWDELOiygx7dVte2dX" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js" integrity="sha384-p62xBRve8PdqGDGASZtZMuHgPsyPcT5VsFwgmz2p4zaFdEtt5ZzNqxK+CLzQS7xP" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js" integrity="sha384-3LctmFHtNDZwkVOSZ0fvJZJD9XR5Og5ol/MVEfNt36gUUnSYBRJN0iFjIMbFecOg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+const FB_CFG = {apiKey:"AIzaSyAi3neeFwR96ORrWxeRzuWnA7yYFtNl6mU",authDomain:"roti-canai-project.firebaseapp.com",projectId:"roti-canai-project",storageBucket:"roti-canai-project.firebasestorage.app",messagingSenderId:"416380583136",appId:"1:416380583136:web:fdf2c2a8f6e7049273a485"};
+firebase.initializeApp(FB_CFG);
+const auth = firebase.auth(), db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+
+const SLOT_DEFS = [
+  { id: "hero", name: "Main Hero Banner", desc: "Top banner image on homepage", fallback: "assets/roti_canai.jpg" },
+  { id: "roti", name: "Frozen Roti Canai (Signature)", desc: "5 pcs / pack (RM8)", fallback: "assets/roti_canai.jpg" },
+  { id: "beef", name: "Frozen Beef Roti Canai", desc: "2 pcs / pack (RM14)", fallback: "assets/roti_beef.jpg?v=2" },
+  { id: "bundle", name: "Family Freezer Bundle", desc: "6 Beef + 2 Plain (RM99)", fallback: "assets/bundle_hero.jpg?v=2" },
+  { id: "cookies", name: "Chocolate Chip Cookies", desc: "Almond Walnut Cookies (RM38)", fallback: "assets/cookies.jpg" },
+  { id: "doorgift", name: "Wedding & Event Doorgift", desc: "Mini jars (Min 100)", fallback: "assets/doorgift.jpg" }
+];
+
+let liveConfig = { version: 1, slots: {}, gallery: [] };
+let draftConfig = { version: 1, slots: {}, gallery: [] };
+let pendingUploads = {}; // path -> { path, base64DataUrl }
+let isDirty = false;
+let pendingAuthError = "";
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function isAllowedUser(user) {
+  if (!user || !user.email || !user.emailVerified) return false;
+  return (user.providerData || []).some(p => p && p.providerId === "google.com");
+}
+
+function showAuthError(msg) {
+  const e = document.getElementById("authError");
+  e.textContent = msg;
+  e.style.display = "block";
+}
+
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
+auth.onAuthStateChanged(async user => {
+  const overlay = document.getElementById("authOverlay");
+  const mainApp = document.getElementById("mainApp");
+  document.getElementById("authError").style.display = "none";
+
+  if (user && !isAllowedUser(user)) {
+    pendingAuthError = (user.email || "This account") + " is not allowed to open the Family Portal.";
+    auth.signOut();
+    return;
+  }
+
+  if (user) {
+    // Verify family allowlist via Firestore rules before showing studio
+    try {
+      await db.collection("inventory_logs").limit(1).get();
+    } catch (err) {
+      if (err && err.code === "permission-denied") {
+        pendingAuthError = (user.email || "This account") + " is not on the Family Portal allowlist. Sign in with a family Google account.";
+        auth.signOut();
+        return;
+      }
+    }
+    overlay.style.display = "none";
+    mainApp.style.display = "block";
+    loadCurrentMediaConfig();
+    refreshTokenResetBtn();
+  } else {
+    mainApp.style.display = "none";
+    overlay.style.display = "flex";
+    if (pendingAuthError) {
+      showAuthError(pendingAuthError);
+      pendingAuthError = "";
+    }
+  }
+});
+
+document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("authSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Signing in...";
+  try {
+    await auth.signInWithPopup(googleProvider);
+  } catch (err) {
+    if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+      await auth.signInWithRedirect(googleProvider);
+      return;
+    }
+    showAuthError(err.message || "Sign-in failed.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Sign in with Google";
+  }
+});
+
+document.getElementById("btnSignOut").addEventListener("click", () => auth.signOut());
+
+async function loadCurrentMediaConfig() {
+  try {
+    const res = await fetch("media_config.json?t=" + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      liveConfig = {
+        version: data.version || 1,
+        slots: { ...(data.slots || {}) },
+        gallery: Array.isArray(data.gallery) ? data.gallery.map(x => ({ ...x })) : []
+      };
+    }
+  } catch (e) {}
+  draftConfig = {
+    version: liveConfig.version || 1,
+    slots: { ...(liveConfig.slots || {}) },
+    gallery: (liveConfig.gallery || []).map(x => ({ ...x }))
+  };
+  pendingUploads = {};
+  isDirty = false;
+  renderEditor();
+}
+
+function markDirty(msg) {
+  isDirty = true;
+  const count = Object.keys(pendingUploads).length;
+  document.getElementById("pubStatus").textContent = msg || `Unsaved changes (${count} new image${count !== 1 ? "s" : ""} ready to publish)`;
+  document.getElementById("btnPublishLive").disabled = false;
+}
+
+function compressImage(file, maxDim = 1200) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.86));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function getSlotPreviewSrc(slotDef) {
+  const val = draftConfig.slots[slotDef.id];
+  if (val && pendingUploads[val]) return pendingUploads[val].base64;
+  return val || slotDef.fallback;
+}
+
+function renderEditor() {
+  const slotsGrid = document.getElementById("slotsGrid");
+  slotsGrid.innerHTML = SLOT_DEFS.map(s => {
+    const curVal = draftConfig.slots[s.id] || "";
+    const origVal = (liveConfig.slots && liveConfig.slots[s.id]) || "";
+    const changed = curVal !== origVal || Boolean(pendingUploads[curVal]);
+    const previewSrc = getSlotPreviewSrc(s);
+    return `<div class="slot-card ${changed ? "dirty" : ""}">
+      <div class="slot-img-wrap">
+        <img src="${esc(previewSrc)}" alt="${esc(s.name)}">
+        <span class="slot-badge ${changed ? "changed" : ""}">${changed ? "✨ New Photo Ready" : "Live"}</span>
+      </div>
+      <div class="slot-body">
+        <div>
+          <div class="slot-name">${esc(s.name)}</div>
+          <div class="slot-desc">${esc(s.desc)}</div>
+        </div>
+        <div class="slot-btns">
+          <input type="file" accept="image/*" class="slot-file-inp" data-sid="${s.id}" style="display:none">
+          <button type="button" class="btn btn-primary slot-pick-btn" data-sid="${s.id}">📷 Change Photo</button>
+          ${curVal ? `<button type="button" class="btn btn-soft slot-reset-btn" data-sid="${s.id}" title="Reset to default">↺</button>` : ""}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  slotsGrid.querySelectorAll(".slot-pick-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const inp = slotsGrid.querySelector(`.slot-file-inp[data-sid="${btn.dataset.sid}"]`);
+      if (inp) inp.click();
+    });
+  });
+
+  slotsGrid.querySelectorAll(".slot-file-inp").forEach(inp => {
+    inp.addEventListener("change", async ev => {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      try {
+        const sid = inp.dataset.sid;
+        const dataUrl = await compressImage(file, 1200);
+        const path = `assets/media/${sid}-${Date.now()}.jpg`;
+        // Clean up any previous unsaved upload for this slot
+        const oldPath = draftConfig.slots[sid];
+        if (oldPath && pendingUploads[oldPath]) delete pendingUploads[oldPath];
+        pendingUploads[path] = { path, base64: dataUrl };
+        draftConfig.slots[sid] = path;
+        markDirty();
+        renderEditor();
+      } catch (err) {
+        alert(err.message || "Could not load image.");
+      }
+    });
+  });
+
+  slotsGrid.querySelectorAll(".slot-reset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sid = btn.dataset.sid;
+      const oldPath = draftConfig.slots[sid];
+      if (oldPath && pendingUploads[oldPath]) delete pendingUploads[oldPath];
+      draftConfig.slots[sid] = "";
+      markDirty();
+      renderEditor();
+    });
+  });
+
+  // Render Gallery
+  const galList = document.getElementById("galleryList");
+  if (!draftConfig.gallery.length) {
+    galList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;background:var(--surface);border:1px dashed var(--border);border-radius:14px;color:var(--text-mute);font-size:13px;">No extra gallery photos added yet. Tap <b>+ Add New Photo</b> above to add one!</div>`;
+  } else {
+    galList.innerHTML = draftConfig.gallery.map((g, idx) => {
+      const src = pendingUploads[g.src] ? pendingUploads[g.src].base64 : g.src;
+      return `<div class="gal-edit-card">
+        <img src="${esc(src)}" alt="Gallery photo">
+        <div class="gal-edit-fields">
+          <input type="text" class="gal-title-inp" data-idx="${idx}" value="${esc(g.titleEn || g.titleMs || "")}" placeholder="Title (e.g. Fresh Beef Roti)">
+          <input type="text" class="gal-cap-inp" data-idx="${idx}" value="${esc(g.captionEn || g.captionMs || "")}" placeholder="Short caption (optional)">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-soft gal-up-btn" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="btn btn-soft gal-dn-btn" data-idx="${idx}" ${idx === draftConfig.gallery.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" class="btn btn-danger gal-del-btn" data-idx="${idx}" style="margin-left:auto;">🗑️ Remove</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+
+    galList.querySelectorAll(".gal-title-inp").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const g = draftConfig.gallery[Number(inp.dataset.idx)];
+        g.titleEn = inp.value; g.titleMs = inp.value;
+        markDirty();
+      });
+    });
+    galList.querySelectorAll(".gal-cap-inp").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const g = draftConfig.gallery[Number(inp.dataset.idx)];
+        g.captionEn = inp.value; g.captionMs = inp.value;
+        markDirty();
+      });
+    });
+    galList.querySelectorAll(".gal-up-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.idx);
+        if (i <= 0) return;
+        [draftConfig.gallery[i - 1], draftConfig.gallery[i]] = [draftConfig.gallery[i], draftConfig.gallery[i - 1]];
+        markDirty(); renderEditor();
+      });
+    });
+    galList.querySelectorAll(".gal-dn-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.idx);
+        if (i >= draftConfig.gallery.length - 1) return;
+        [draftConfig.gallery[i + 1], draftConfig.gallery[i]] = [draftConfig.gallery[i], draftConfig.gallery[i + 1]];
+        markDirty(); renderEditor();
+      });
+    });
+    galList.querySelectorAll(".gal-del-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.idx);
+        const rm = draftConfig.gallery.splice(i, 1)[0];
+        if (rm && pendingUploads[rm.src]) delete pendingUploads[rm.src];
+        markDirty(); renderEditor();
+      });
+    });
+  }
+
+  if (!isDirty) {
+    document.getElementById("pubStatus").textContent = "Ready — no unpublished changes";
+    document.getElementById("btnPublishLive").disabled = true;
+  }
+}
+
+document.getElementById("addGalleryDrop").addEventListener("click", () => document.getElementById("addGalleryFileInput").click());
+document.getElementById("addGalleryFileInput").addEventListener("change", async ev => {
+  const files = [...(ev.target.files || [])];
+  ev.target.value = "";
+  if (!files.length) return;
+  for (const file of files) {
+    try {
+      const dataUrl = await compressImage(file, 1200);
+      const id = "gal_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+      const path = `assets/media/${id}.jpg`;
+      pendingUploads[path] = { path, base64: dataUrl };
+      draftConfig.gallery.push({ id, src: path, titleEn: "", titleMs: "", captionEn: "", captionMs: "" });
+    } catch (err) {
+      alert(err.message || "Could not process image.");
+    }
+  }
+  markDirty();
+  renderEditor();
+});
+
+/* ── GitHub Direct Publish Fallback (when server GITHUB_TOKEN not set) ── */
+const GH_TOKEN_KEY = "jarmaz_gh_publish_token";
+function refreshTokenResetBtn() {
+  const b = document.getElementById("btnClearGhToken");
+  if (b) b.style.display = localStorage.getItem(GH_TOKEN_KEY) ? "inline-flex" : "none";
+}
+document.getElementById("btnClearGhToken").addEventListener("click", () => {
+  localStorage.removeItem(GH_TOKEN_KEY);
+  refreshTokenResetBtn();
+  alert("Saved GitHub publish token cleared from this browser.");
+});
+
+async function publishDirectToGitHub(ghToken, configObj, uploadsList) {
+  const owner = "adamdanishj30", repo = "roti_canai_project", branch = "main";
+  const req = async (path, method = "GET", body = null) => {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.message || `GitHub HTTP ${res.status}`);
+    return json;
+  };
+  const ref = await req(`/git/ref/heads/${branch}`);
+  const headSha = ref.object.sha;
+  const commit = await req(`/git/commits/${headSha}`);
+  const treeEntries = [];
+  for (const u of uploadsList) {
+    const b64 = String(u.base64 || "").replace(/^data:[^;]+;base64,/, "");
+    const blob = await req("/git/blobs", "POST", { content: b64, encoding: "base64" });
+    treeEntries.push({ path: u.path, mode: "100644", type: "blob", sha: blob.sha });
+  }
+  const cfgBlob = await req("/git/blobs", "POST", {
+    content: JSON.stringify(configObj, null, 2) + "\n",
+    encoding: "utf-8"
+  });
+  treeEntries.push({ path: "media_config.json", mode: "100644", type: "blob", sha: cfgBlob.sha });
+  const newTree = await req("/git/trees", "POST", { base_tree: commit.tree.sha, tree: treeEntries });
+  const newCommit = await req("/git/commits", "POST", {
+    message: "Update storefront photos via /edit",
+    tree: newTree.sha,
+    parents: [headSha]
+  });
+  await req(`/git/refs/heads/${branch}`, "PATCH", { sha: newCommit.sha });
+  return newCommit.sha;
+}
+
+async function doPublish() {
+  const btn = document.getElementById("btnPublishLive");
+  const statusEl = document.getElementById("pubStatus");
+  btn.disabled = true;
+  btn.textContent = "⏳ Publishing...";
+  statusEl.textContent = "Uploading photos and updating website...";
+
+  const uploadsList = Object.values(pendingUploads);
+  try {
+    const savedTok = localStorage.getItem(GH_TOKEN_KEY);
+    let published = false;
+
+    if (!savedTok && auth.currentUser) {
+      const idToken = await auth.currentUser.getIdToken();
+      const res = await fetch("/api/publish-media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ firebaseApiKey: FB_CFG.apiKey, config: draftConfig, uploads: uploadsList })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        published = true;
+      } else if (data.needsToken) {
+        document.getElementById("tokenSheet").classList.add("open");
+        btn.disabled = false;
+        btn.textContent = "🚀 Publish Live to Website";
+        statusEl.textContent = "Enter publish key once to push live.";
+        return;
+      } else {
+        throw new Error(data.error || "Publish failed");
+      }
+    } else if (savedTok) {
+      await publishDirectToGitHub(savedTok, draftConfig, uploadsList);
+      published = true;
+    }
+
+    if (published) {
+      liveConfig = {
+        version: draftConfig.version,
+        slots: { ...draftConfig.slots },
+        gallery: draftConfig.gallery.map(x => ({ ...x }))
+      };
+      pendingUploads = {};
+      isDirty = false;
+      renderEditor();
+      statusEl.textContent = "✅ Published! Live site updates in ~30 seconds.";
+    }
+  } catch (err) {
+    console.error("Publish error:", err);
+    statusEl.textContent = "⚠️ " + (err.message || "Could not publish");
+    btn.disabled = false;
+  } finally {
+    btn.textContent = "🚀 Publish Live to Website";
+  }
+}
+
+document.getElementById("btnPublishLive").addEventListener("click", doPublish);
+document.getElementById("tokCancelBtn").addEventListener("click", () => document.getElementById("tokenSheet").classList.remove("open"));
+document.getElementById("tokSaveBtn").addEventListener("click", () => {
+  const val = document.getElementById("ghTokenInput").value.trim();
+  if (!val) { alert("Please paste your GitHub token."); return; }
+  localStorage.setItem(GH_TOKEN_KEY, val);
+  refreshTokenResetBtn();
+  document.getElementById("tokenSheet").classList.remove("open");
+  doPublish();
+});
+</script>
+</body>
+</html>

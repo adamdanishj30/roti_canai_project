@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "slots": {
+    "hero": "",
+    "roti": "",
+    "beef": "assets/roti_beef.jpg?v=2",
+    "bundle": "assets/bundle_hero.jpg?v=2",
+    "cookies": "",
+    "doorgift": "assets/doorgift.jpg"
+  },
+  "gallery": []
+}
