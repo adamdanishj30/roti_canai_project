@@ -5597,6 +5597,47 @@ function compressReceiptFile(file) {
   });
 }
 
+function loadTesseractJs() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload = () => resolve(window.Tesseract);
+    s.onerror = () => reject(new Error("Could not load browser OCR engine."));
+    document.head.appendChild(s);
+  });
+}
+
+function applyExtractedReceiptData(data) {
+  const statusEl = document.getElementById("receiptScanStatus");
+  expFromReceipt = true;
+  if (data.storeName) document.getElementById("expStoreInput").value = data.storeName;
+  if (data.receiptDate) document.getElementById("expDateInput").value = data.receiptDate;
+  if (data.rawText) {
+    document.getElementById("receiptRawOcrText").textContent = data.rawText;
+    document.getElementById("btnToggleRawOcr").style.display = "inline-block";
+  }
+  if (data.notes) document.getElementById("expNoteInput").value = data.notes;
+
+  expLines = (data.items || []).map(it => ({
+    name: it.name || "Item",
+    matchedCatalogId: it.matchedCatalogId || null,
+    qty: Number(it.qty) > 0 ? Number(it.qty) : 1,
+    unitPrice: Number(it.unitPrice) || 0,
+    lineTotal: Number(it.lineTotal) || 0,
+    included: Boolean(it.isNeeded),
+    reason: it.reason || (it.isNeeded ? "Extracted ingredient" : "Skipped non-business item")
+  }));
+
+  document.getElementById("expTaxModeSelect").value = data.taxMode || "none";
+  document.getElementById("expTaxAmtInput").value = (Number(data.taxAmount) || 0).toFixed(2);
+  document.getElementById("expRoundingInput").value = (Number(data.rounding) || 0).toFixed(2);
+  document.getElementById("expConfirmCheck").checked = false;
+
+  renderExpLines();
+  statusEl.textContent = `✓ Extracted ${expLines.length} item${expLines.length !== 1 ? "s" : ""} — please verify & confirm below!`;
+}
+
 async function runReceiptExtraction(payload) {
   const statusEl = document.getElementById("receiptScanStatus");
   statusEl.textContent = "⏳ Reading receipt...";
@@ -5609,37 +5650,48 @@ async function runReceiptExtraction(payload) {
         catalogItems: ingredientCatalog.map(c => ({ id: c.id, name: c.name, category: c.category, defaultPrice: c.defaultPrice }))
       })
     });
-    const data = await res.json();
-    if (!res.ok || data.error) {
-      throw new Error(data.error || "Extraction failed");
+    const rawBody = await res.text();
+    let data = {};
+    try { data = JSON.parse(rawBody); } catch (e) {}
+
+    if (res.ok && data && Array.isArray(data.items)) {
+      applyExtractedReceiptData(data);
+      return;
     }
 
-    expFromReceipt = true;
-    if (data.storeName) document.getElementById("expStoreInput").value = data.storeName;
-    if (data.receiptDate) document.getElementById("expDateInput").value = data.receiptDate;
-    if (data.rawText) {
-      document.getElementById("receiptRawOcrText").textContent = data.rawText;
+    // Fallback: if AI vision key is unavailable/busy and user uploaded a photo, run local Tesseract OCR then parse via /api/receipt text parser
+    if (payload.imageBase64) {
+      statusEl.textContent = "⏳ Using built-in browser OCR...";
+      const Tesseract = await loadTesseractJs();
+      const ocrRes = await Tesseract.recognize(payload.imageBase64, "eng", {
+        logger: m => {
+          if (m && m.status === "recognizing text" && typeof m.progress === "number") {
+            statusEl.textContent = `⏳ Reading receipt (${Math.round(m.progress * 100)}%)...`;
+          }
+        }
+      });
+      const ocrText = (ocrRes && ocrRes.data && ocrRes.data.text || "").trim();
+      if (!ocrText) throw new Error("Could not detect readable text on receipt photo. Try a clearer photo or paste text.");
+      document.getElementById("receiptRawOcrText").textContent = ocrText;
       document.getElementById("btnToggleRawOcr").style.display = "inline-block";
+
+      const res2 = await fetch("/api/receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          receiptText: ocrText,
+          catalogItems: ingredientCatalog.map(c => ({ id: c.id, name: c.name, category: c.category, defaultPrice: c.defaultPrice }))
+        })
+      });
+      const data2 = await res2.json().catch(() => ({}));
+      if (res2.ok && data2 && Array.isArray(data2.items)) {
+        applyExtractedReceiptData({ ...data2, rawText: ocrText });
+        return;
+      }
+      throw new Error(data2.error || "OCR read text (tap 'View Extracted Text'), please add lines manually.");
     }
-    if (data.notes) document.getElementById("expNoteInput").value = data.notes;
 
-    expLines = (data.items || []).map(it => ({
-      name: it.name || "Item",
-      matchedCatalogId: it.matchedCatalogId || null,
-      qty: Number(it.qty) > 0 ? Number(it.qty) : 1,
-      unitPrice: Number(it.unitPrice) || 0,
-      lineTotal: Number(it.lineTotal) || 0,
-      included: Boolean(it.isNeeded),
-      reason: it.reason || (it.isNeeded ? "Extracted ingredient" : "Skipped non-business item")
-    }));
-
-    document.getElementById("expTaxModeSelect").value = data.taxMode || "none";
-    document.getElementById("expTaxAmtInput").value = (Number(data.taxAmount) || 0).toFixed(2);
-    document.getElementById("expRoundingInput").value = (Number(data.rounding) || 0).toFixed(2);
-    document.getElementById("expConfirmCheck").checked = false;
-
-    renderExpLines();
-    statusEl.textContent = `✓ Extracted ${expLines.length} item${expLines.length !== 1 ? "s" : ""} — please confirm below!`;
+    throw new Error((data && data.error) || "Extraction failed (HTTP " + res.status + ")");
   } catch (err) {
     console.error("Receipt scan error:", err);
     statusEl.textContent = "⚠️ " + (err.message || "Could not read receipt.");
