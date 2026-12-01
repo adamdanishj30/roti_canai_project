@@ -431,6 +431,7 @@ textarea{resize:vertical;min-height:50px}
 .inv-badge{font-size:11px;font-weight:600;background:var(--surface-2);color:var(--text-mute);padding:3px 8px;border-radius:99px}
 .inv-stock-main{text-align:center;padding:12px 0 16px;border-bottom:1px solid var(--border)}
 .inv-stock-val{font-family:'Fraunces',serif;font-size:44px;font-weight:700;line-height:1;color:var(--accent-deep)}
+.inv-stock-val.deficit{color:#C0392B}
 .inv-stock-label{font-size:12px;font-weight:600;color:var(--text-mute);margin-top:4px}
 .inv-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;text-align:center}
 .inv-metric{display:flex;flex-direction:column;gap:2px}
@@ -1237,11 +1238,10 @@ textarea{resize:vertical;min-height:50px}
           </div>
           <div class="inv-stock-main">
             <div class="inv-stock-val" id="invSigStock">0</div>
-            <div class="inv-stock-label">Physical Packs in Freezer</div>
+            <div class="inv-stock-label">Available to Sell (After Booked Orders)</div>
             <div class="inv-sub-meta">
-              <span>Free (Unpacked): <b id="invSigFree">0</b></span>
-              <span>Packed: <b id="invSigPacked">0</b></span>
-              <span>New Orders: <b id="invSigNewNeed">0</b></span>
+              <span>Booked: <b id="invSigBooked">0</b> (<b id="invSigPacked">0</b> Packed &middot; <b id="invSigNewNeed">0</b> New)</span>
+              <span>In Freezer: <b id="invSigPhysical">0</b> (<b id="invSigFree">0</b> Loose)</span>
             </div>
           </div>
           <div class="inv-metrics">
@@ -1268,11 +1268,10 @@ textarea{resize:vertical;min-height:50px}
           </div>
           <div class="inv-stock-main">
             <div class="inv-stock-val" id="invBeefStock">0</div>
-            <div class="inv-stock-label">Physical Packs in Freezer</div>
+            <div class="inv-stock-label">Available to Sell (After Booked Orders)</div>
             <div class="inv-sub-meta">
-              <span>Free (Unpacked): <b id="invBeefFree">0</b></span>
-              <span>Packed: <b id="invBeefPacked">0</b></span>
-              <span>New Orders: <b id="invBeefNewNeed">0</b></span>
+              <span>Booked: <b id="invBeefBooked">0</b> (<b id="invBeefPacked">0</b> Packed &middot; <b id="invBeefNewNeed">0</b> New)</span>
+              <span>In Freezer: <b id="invBeefPhysical">0</b> (<b id="invBeefFree">0</b> Loose)</span>
             </div>
           </div>
           <div class="inv-metrics">
@@ -1750,7 +1749,7 @@ function sendPrepReminder(orders) {
     body += "\n\n" + stockAlerts.map(a => a.msg).join("\n");
   } else {
     const totals = computeInventoryTotals();
-    body += `\n\nFreezer stock healthy: ${totals.signature.stock} Signature, ${totals.beef.stock} Beef.`;
+    body += `\n\nStock available: ${totals.signature.available} Signature (${totals.signature.physicalInFreezer} in freezer), ${totals.beef.available} Beef (${totals.beef.physicalInFreezer} in freezer).`;
   }
 
   try {
@@ -2616,7 +2615,8 @@ function renderKanban(orders){
           } else if (o.borrowedFromNote && status !== "done") {
             borrowBanner = `<div class="k-borrow-banner">🤝 ${esc(o.borrowedFromNote)}</div>`;
           }
-          const canBorrowBtn = status === "packed";
+          const heldPacked = status === "packed" ? getOrderEffectivePacked(o) : { signature: 0, beef: 0 };
+          const canBorrowBtn = status === "packed" && (heldPacked.signature > 0 || heldPacked.beef > 0);
           return '<div class="k-card'+(isSel?" selected":"")+'" data-id="'+o.id+'">'+
             '<div class="k-name" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">'+
               '<span>'+esc(o.customerName)+'</span>'+
@@ -2630,7 +2630,7 @@ function renderKanban(orders){
             ((al||ul||isUnpaid||canBorrowBtn)?'<div class="k-actions" style="flex-wrap:wrap;">'+
               (al?'<button class="k-advance adv-btn" data-id="'+o.id+'">'+al+'</button>':'')+
               (isUnpaid?'<button class="k-paid paid-btn" data-id="'+o.id+'">Mark paid</button>':'')+
-              (canBorrowBtn?'<button class="k-reallocate realloc-btn" data-id="'+o.id+'" title="Take/borrow packed stock for an earlier urgent order">🔄 Take Stock</button>':'')+
+              (canBorrowBtn?'<button class="k-reallocate realloc-btn" data-id="'+o.id+'" title="Move packed packs from this later order to an earlier urgent order">🔄 Lend to Urgent</button>':'')+
               (ul?'<button class="k-undo undo-btn" data-id="'+o.id+'">'+ul+'</button>':'')+
             '</div>':'')+
           '</div>';
@@ -2738,8 +2738,8 @@ function openTakeStockFromPacked(sourceOrder){
   };
 
   const srcDate = fmtPickup(sourceOrder.pickupTime) || toDateKey(getOrderFulfillDate(sourceOrder));
-  document.getElementById("reallocTitle").textContent = "🔄 Take Stock from " + sourceOrder.customerName;
-  document.getElementById("reallocSub").textContent = `Packed order (${srcDate}) holds ${held.signature}x Signature, ${held.beef}x Beef. Transfer to an urgent order or release to free stock.`;
+  document.getElementById("reallocTitle").textContent = "🔄 Shift Packed Stock from " + sourceOrder.customerName;
+  document.getElementById("reallocSub").textContent = `This later order (${srcDate}) holds ${held.signature}x Signature, ${held.beef}x Beef in the freezer. Pass some to an urgent order so ${sourceOrder.customerName} waits for the next batch.`;
 
   document.getElementById("reallocShortageBox").innerHTML = `
     <div style="font-weight:700;margin-bottom:6px;">How many packs are you taking from ${esc(sourceOrder.customerName)}?</div>
@@ -4786,8 +4786,8 @@ let activeInvSubTab = "stock";
 
 function computeInventoryTotals() {
   const totals = {
-    signature: { made: 0, sold: 0, doneSold: 0, packedReserved: 0, newDemand: 0, guest: 0, stock: 0, freeStock: 0, netAfterOrders: 0 },
-    beef: { made: 0, sold: 0, doneSold: 0, packedReserved: 0, newDemand: 0, guest: 0, stock: 0, freeStock: 0, netAfterOrders: 0 }
+    signature: { made: 0, sold: 0, doneSold: 0, packedReserved: 0, newDemand: 0, booked: 0, guest: 0, physicalInFreezer: 0, stock: 0, freeStock: 0, available: 0, netAfterOrders: 0 },
+    beef: { made: 0, sold: 0, doneSold: 0, packedReserved: 0, newDemand: 0, booked: 0, guest: 0, physicalInFreezer: 0, stock: 0, freeStock: 0, available: 0, netAfterOrders: 0 }
   };
 
   allOrders.forEach(o => {
@@ -4822,9 +4822,12 @@ function computeInventoryTotals() {
 
   ["signature", "beef"].forEach(prod => {
     const t = totals[prod];
-    t.stock = t.made - t.doneSold - t.guest; // Physical packs inside the freezer right now
-    t.freeStock = t.stock - t.packedReserved; // Unpacked / loose packs available for new orders
-    t.netAfterOrders = t.made - t.sold - t.guest; // Projected stock after all New + Packed orders
+    t.booked = t.packedReserved + t.newDemand; // All active uncompleted orders (Packed + New)
+    t.physicalInFreezer = t.made - t.doneSold - t.guest; // Physical packs inside the freezer right now
+    t.stock = t.physicalInFreezer;
+    t.freeStock = t.physicalInFreezer - t.packedReserved; // Unpacked / loose packs in freezer
+    t.available = t.made - t.sold - t.guest; // Net unbooked packs still available to sell
+    t.netAfterOrders = t.available;
   });
 
   return totals;
@@ -4858,10 +4861,13 @@ function renderInventory() {
 
   const sigStockEl = document.getElementById("invSigStock");
   if (sigStockEl) {
-    sigStockEl.textContent = totals.signature.stock;
-    document.getElementById("invSigFree").textContent = totals.signature.freeStock;
+    sigStockEl.textContent = totals.signature.available;
+    sigStockEl.classList.toggle("deficit", totals.signature.available < 0);
+    document.getElementById("invSigBooked").textContent = totals.signature.booked;
     document.getElementById("invSigPacked").textContent = totals.signature.packedReserved;
     document.getElementById("invSigNewNeed").textContent = totals.signature.newDemand;
+    document.getElementById("invSigPhysical").textContent = totals.signature.physicalInFreezer;
+    document.getElementById("invSigFree").textContent = totals.signature.freeStock;
     document.getElementById("invSigMade").textContent = totals.signature.made;
     document.getElementById("invSigSold").textContent = totals.signature.sold;
     document.getElementById("invSigGuest").textContent = totals.signature.guest;
@@ -4869,10 +4875,13 @@ function renderInventory() {
 
   const beefStockEl = document.getElementById("invBeefStock");
   if (beefStockEl) {
-    beefStockEl.textContent = totals.beef.stock;
-    document.getElementById("invBeefFree").textContent = totals.beef.freeStock;
+    beefStockEl.textContent = totals.beef.available;
+    beefStockEl.classList.toggle("deficit", totals.beef.available < 0);
+    document.getElementById("invBeefBooked").textContent = totals.beef.booked;
     document.getElementById("invBeefPacked").textContent = totals.beef.packedReserved;
     document.getElementById("invBeefNewNeed").textContent = totals.beef.newDemand;
+    document.getElementById("invBeefPhysical").textContent = totals.beef.physicalInFreezer;
+    document.getElementById("invBeefFree").textContent = totals.beef.freeStock;
     document.getElementById("invBeefMade").textContent = totals.beef.made;
     document.getElementById("invBeefSold").textContent = totals.beef.sold;
     document.getElementById("invBeefGuest").textContent = totals.beef.guest;
@@ -4946,9 +4955,10 @@ function getSelectedInvProduct() {
 function updateRecountExpected() {
   const prod = getSelectedInvProduct();
   const totals = computeInventoryTotals();
-  const exp = totals[prod].stock;
+  const t = totals[prod];
+  const exp = t.physicalInFreezer;
   const expEl = document.getElementById("invExpectedVal");
-  if (expEl) expEl.textContent = `${exp} pack${exp !== 1 ? 's' : ''}`;
+  if (expEl) expEl.textContent = `${exp} pack${exp !== 1 ? 's' : ''} (${t.freeStock} loose + ${t.packedReserved} packed)`;
   updateRecountDiff();
 }
 
