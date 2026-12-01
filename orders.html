@@ -455,6 +455,18 @@ textarea{resize:vertical;min-height:50px}
 .inv-help-guide{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--text-soft)}
 .inv-help-guide summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;align-items:center;justify-content:space-between}
 .inv-help-guide ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.pending-inbox-box{margin-top:12px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:14px;padding:12px}
+.pending-inbox-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--accent-deep)}
+.pending-inbox-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px}
+.pending-inbox-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+.pending-inbox-meta{font-size:12px;color:var(--text-soft);margin-top:4px;line-height:1.4}
+.pending-inbox-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pending-inbox-actions button{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.pib-confirm{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;flex:1}
+.pib-edit{background:var(--surface-2);color:var(--text)}
+.pib-dismiss{background:transparent;color:var(--text-mute)}
+.k-lala{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-deep);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.k-lala:active{transform:scale(.97)}
 .inv-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;text-align:center}
 .inv-metric{display:flex;flex-direction:column;gap:2px}
 .inv-metric .im-label{font-size:11px;font-weight:600;color:var(--text-mute)}
@@ -1023,8 +1035,9 @@ textarea{resize:vertical;min-height:50px}
       <div class="od-info-lbl">Notes</div>
       <div class="od-notes-text" id="odNotesText"></div>
     </div>
-    <div class="order-detail-actions">
+    <div class="order-detail-actions" style="flex-wrap:wrap;">
       <button type="button" class="od-btn-reopen" id="odReopenBtn">&#8630; Reopen</button>
+      <button type="button" class="od-btn-reopen" id="odLalaBtn" style="display:none;color:var(--accent-deep);border-color:var(--accent);">🚚 Lalamove</button>
       <button type="button" class="od-btn-edit" id="odEditBtn">&#9998; Edit Order</button>
       <button type="button" class="od-btn-close" id="odCloseBtn2">Close</button>
     </div>
@@ -1070,6 +1083,7 @@ textarea{resize:vertical;min-height:50px}
           <span class="entry-stock-pill ok">Beef: 0</span>
         </div>
       </div>
+      <div id="pendingWebInbox" class="pending-inbox-box" style="display:none;"></div>
       <form class="card" id="orderForm">
         <!-- Quick-fill from WhatsApp / Website Order -->
         <div class="paste-order-box">
@@ -1508,7 +1522,8 @@ textarea{resize:vertical;min-height:50px}
 <script>
 
 firebase.initializeApp({apiKey:"AIzaSyAi3neeFwR96ORrWxeRzuWnA7yYFtNl6mU",authDomain:"roti-canai-project.firebaseapp.com",projectId:"roti-canai-project",storageBucket:"roti-canai-project.firebasestorage.app",messagingSenderId:"416380583136",appId:"1:416380583136:web:fdf2c2a8f6e7049273a485"});
-const auth=firebase.auth(),db=firebase.firestore(),ordersRef=db.collection("orders");
+const auth=firebase.auth(),db=firebase.firestore(),ordersRef=db.collection("orders"),pendingWebRef=db.collection("pending_web_orders");
+let allPendingWebOrders = [], activePendingWebId = null;
 // Forget the login when the browser tab/window is closed, so a shared
 // phone or tablet does not stay signed in to customer data.
 auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
@@ -2116,6 +2131,7 @@ function resetOrderForm(){
   const tBtn = document.getElementById("togglePasteBtn"); if(tBtn) tBtn.textContent = "+ Paste Message";
   if(document.getElementById("custWaId")) document.getElementById("custWaId").value = "";
   if(document.getElementById("btnOpenWaEntry")) document.getElementById("btnOpenWaEntry").style.display = "none";
+  activePendingWebId = null;
   updateTotal(); clearError(); closeNameSuggest();
 }
 document.querySelectorAll('input[name="fulfil"]').forEach(r=>{r.addEventListener("change",()=>{document.querySelectorAll("#fulfilGroup label").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));document.getElementById("addressField").style.display=r.value==="delivery"&&r.checked?"block":"none";updateTotal();});});
@@ -2307,6 +2323,10 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       paidAt:paymentStatus==="paid"?firebase.firestore.FieldValue.serverTimestamp():null
     });
+    if(activePendingWebId){
+      await pendingWebRef.doc(activePendingWebId).delete().catch(()=>{});
+      activePendingWebId=null;
+    }
     resetOrderForm();
   }catch{
     showError("Could not save. Check connection.");
@@ -2668,6 +2688,7 @@ function renderKanban(orders){
           }
           const heldPacked = status === "packed" ? getOrderEffectivePacked(o) : { signature: 0, beef: 0 };
           const canBorrowBtn = status === "packed" && (heldPacked.signature > 0 || heldPacked.beef > 0);
+          const canLalaBtn = o.fulfilment === "delivery" && status !== "done";
           return '<div class="k-card'+(isSel?" selected":"")+'" data-id="'+o.id+'">'+
             '<div class="k-name" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">'+
               '<span>'+esc(o.customerName)+'</span>'+
@@ -2678,10 +2699,11 @@ function renderKanban(orders){
             '<div class="k-items">'+itemsText+' &bull; <strong>RM'+o.total+'</strong>'+(disc>0?' <span style="font-size:11px;color:var(--text-mute);font-weight:600;">(-RM'+disc+')</span>':'')+'</div>'+
             borrowBanner+
             (o.notes?'<div class="k-note">'+esc(o.notes)+'</div>':'')+
-            ((al||ul||isUnpaid||canBorrowBtn)?'<div class="k-actions" style="flex-wrap:wrap;">'+
+            ((al||ul||isUnpaid||canBorrowBtn||canLalaBtn)?'<div class="k-actions" style="flex-wrap:wrap;">'+
               (al?'<button class="k-advance adv-btn" data-id="'+o.id+'">'+al+'</button>':'')+
               (isUnpaid?'<button class="k-paid paid-btn" data-id="'+o.id+'">Mark paid</button>':'')+
               (canBorrowBtn?'<button class="k-reallocate realloc-btn" data-id="'+o.id+'" title="Move packed packs from this later order to an earlier urgent order">🔄 Lend to Urgent</button>':'')+
+              (canLalaBtn?'<button class="k-lala lala-btn" data-id="'+o.id+'" title="Copy drop-off details &amp; open Lalamove Web">🚚 Lalamove</button>':'')+
               (ul?'<button class="k-undo undo-btn" data-id="'+o.id+'">'+ul+'</button>':'')+
             '</div>':'')+
           '</div>';
@@ -2703,7 +2725,7 @@ function renderKanban(orders){
     }
     kEl.querySelectorAll(".k-card").forEach(card=>{
       card.addEventListener("click",e=>{
-        if(e.target.closest(".adv-btn,.undo-btn,.paid-btn,.realloc-btn"))return;
+        if(e.target.closest(".adv-btn,.undo-btn,.paid-btn,.realloc-btn,.lala-btn"))return;
         setSelected(card.dataset.id===selectedId?null:card.dataset.id);
       });
     });
@@ -3108,6 +3130,13 @@ function wireButtons(c,orders){
       e.stopPropagation();
       const o=orders.find(x=>x.id===btn.dataset.id);
       if(o) openTakeStockFromPacked(o);
+    });
+  });
+  c.querySelectorAll(".lala-btn").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      const o=orders.find(x=>x.id===btn.dataset.id);
+      if(o) openLalamoveForOrder(o, btn);
     });
   });
   c.querySelectorAll(".undo-btn").forEach(btn=>{
@@ -3728,6 +3757,10 @@ function openOrderDetailModal(order) {
     notesBox.style.display = "none";
   }
 
+  const lalaBtn = document.getElementById("odLalaBtn");
+  if (lalaBtn) {
+    lalaBtn.style.display = (order.fulfilment === "delivery" && order.status !== "done") ? "inline-flex" : "none";
+  }
   modal.classList.add("open");
 }
 
@@ -3740,6 +3773,13 @@ function closeOrderDetailModal() {
 document.getElementById("odCloseBtn").addEventListener("click", closeOrderDetailModal);
 document.getElementById("odCloseBtn2").addEventListener("click", closeOrderDetailModal);
 document.getElementById("orderDetailScrim").addEventListener("click", closeOrderDetailModal);
+
+const odLalaBtn = document.getElementById("odLalaBtn");
+if (odLalaBtn) {
+  odLalaBtn.addEventListener("click", () => {
+    if (activeModalOrder) openLalamoveForOrder(activeModalOrder, odLalaBtn);
+  });
+}
 
 document.getElementById("odEditBtn").addEventListener("click", () => {
   if (!activeModalOrder) return;
@@ -5990,6 +6030,181 @@ document.getElementById("expSaveBtn").addEventListener("click", async () => {
 /* ── Auth & Live listener ── */
 let unsubscribeOrders = null;
 let unsubscribeInventory = null;
+let unsubscribePendingWeb = null;
+
+function openLalamoveForOrder(o, btnEl) {
+  if (!o) return;
+  const contact = [o.phone, o.whatsappId].filter(Boolean).join(" / ");
+  const itemsStr = (o.items || []).map(i => `${i.qty || i.q || 1}x ${i.name}`).join(", ");
+  const text = [
+    "PICKUP: Jar & Maz Enterprise, 11 Jalan Putra Bahagia 8/3E, Putra Heights, 47650 Subang Jaya, Selangor (+60192788617)",
+    `DROP-OFF: ${o.address || "(Address needed)"}`,
+    `RECIPIENT: ${o.customerName || "Customer"}${contact ? " (" + contact + ")" : ""}`,
+    itemsStr ? `ITEMS: ${itemsStr}` : "",
+    o.notes ? `NOTES: ${o.notes}` : ""
+  ].filter(Boolean).join("\n");
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  if (btnEl) {
+    const orig = btnEl.textContent;
+    btnEl.textContent = "✓ Copied & Opening";
+    setTimeout(() => { btnEl.textContent = orig; }, 2200);
+  }
+  window.open("https://web.lalamove.com/", "_blank", "noopener");
+}
+
+function renderPendingWebInbox() {
+  const box = document.getElementById("pendingWebInbox");
+  const tabEl = document.getElementById("tabEntry");
+  if (tabEl) {
+    tabEl.textContent = allPendingWebOrders.length ? `Entry (${allPendingWebOrders.length})` : "Entry";
+  }
+  if (!box) return;
+  if (!allPendingWebOrders.length) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  box.style.display = "block";
+  box.innerHTML = `<div class="pending-inbox-hdr">
+    <span>🌐 Pending Web Orders (${allPendingWebOrders.length} waiting WhatsApp confirmation)</span>
+    <span style="font-size:11px;font-weight:500;color:var(--text-mute);">Doesn't deduct stock until confirmed</span>
+  </div>` + allPendingWebOrders.map(p => {
+    const contact = [p.phone, p.whatsappId].filter(Boolean).join(" · ");
+    const itemsLine = (p.items || []).map(i => `${i.qty || i.q || 1}x ${i.name}`).join(", ");
+    const dlvInfo = p.fulfilment === "delivery"
+      ? `Delivery${p.deliveryCarrier ? " (" + esc(p.deliveryCarrier) + ")" : ""}${p.deliveryEstimateText ? " · " + esc(p.deliveryEstimateText) : ""}${p.address ? " — " + esc(p.address) : ""}`
+      : "Self pickup";
+    return `<div class="pending-inbox-item" data-pid="${esc(p.id)}">
+      <div class="pending-inbox-top">
+        <span>${esc(p.receiptNo || p.id)} · ${esc(p.customerName)}</span>
+        <span style="color:var(--accent-deep);">RM${(Number(p.total) || 0).toFixed(2)}</span>
+      </div>
+      <div class="pending-inbox-meta">
+        ${contact ? `<div>${esc(contact)}</div>` : ""}
+        <div>${esc(itemsLine)} &bull; ${dlvInfo}</div>
+        ${p.notes ? `<div style="font-style:italic;color:var(--text-mute);">"${esc(p.notes)}"</div>` : ""}
+      </div>
+      <div class="pending-inbox-actions">
+        <button type="button" class="pib-confirm" data-pid="${esc(p.id)}">✓ Confirm &amp; Add Order</button>
+        <button type="button" class="pib-edit" data-pid="${esc(p.id)}">📝 Edit</button>
+        <button type="button" class="pib-dismiss" data-pid="${esc(p.id)}">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  box.querySelectorAll(".pib-confirm").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const p = allPendingWebOrders.find(x => x.id === btn.dataset.pid);
+      if (!p) return;
+      btn.disabled = true;
+      btn.textContent = "Confirming...";
+      try {
+        const normItems = (p.items || []).map(i => {
+          const id = i.id || "";
+          const def = PRICES[id] ? PRICES[id].price : (Number(i.price) || 0);
+          const pr = Number(i.price);
+          return {
+            id,
+            name: i.name || (PRICES[id] ? PRICES[id].name : "Item"),
+            price: Number.isFinite(pr) ? pr : def,
+            defaultPrice: def,
+            qty: Number(i.qty || i.q) || 1
+          };
+        });
+        const itemSubtotal = normItems.reduce((s, i) => s + i.price * i.qty, 0);
+        const delCost = p.fulfilment === "delivery" ? (Number(p.deliveryFee) || 0) : 0;
+        const total = Math.max(0, itemSubtotal + delCost);
+        const recNote = [p.receiptNo ? "Web " + p.receiptNo : "", p.deliveryEstimateText && p.fulfilment === "delivery" ? p.deliveryEstimateText : "", p.notes || ""].filter(Boolean).join(" • ");
+        await ordersRef.add({
+          customerName: p.customerName || "Customer",
+          phone: p.phone || "",
+          whatsappId: p.whatsappId || "",
+          source: "website",
+          items: normItems,
+          fulfilment: p.fulfilment === "delivery" ? "delivery" : "pickup",
+          address: p.fulfilment === "delivery" ? (p.address || "") : "",
+          notes: recNote,
+          itemSubtotal,
+          discount: 0,
+          discountNote: "",
+          deliveryCost: delCost,
+          total,
+          paymentStatus: "unpaid",
+          orderDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+          pickupTime: null,
+          status: "new",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          paidAt: null
+        });
+        await pendingWebRef.doc(p.id).delete();
+      } catch (err) {
+        alert("Could not confirm web order: " + (err.message || "Check connection"));
+        btn.disabled = false;
+        btn.textContent = "✓ Confirm & Add Order";
+      }
+    });
+  });
+
+  box.querySelectorAll(".pib-edit").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = allPendingWebOrders.find(x => x.id === btn.dataset.pid);
+      if (!p) return;
+      activePendingWebId = p.id;
+      document.getElementById("custName").value = p.customerName || "";
+      document.getElementById("custPhone").value = p.phone || "";
+      if (document.getElementById("custWaId")) document.getElementById("custWaId").value = p.whatsappId || "";
+      document.querySelectorAll('input[name="orderSource"]').forEach(r => { r.checked = r.value === "website"; r.closest("label").classList.toggle("checked", r.checked); });
+      const ful = p.fulfilment === "delivery" ? "delivery" : "pickup";
+      document.querySelectorAll('input[name="fulfil"]').forEach(r => { r.checked = r.value === ful; r.closest("label").classList.toggle("checked", r.checked); });
+      document.getElementById("addressField").style.display = ful === "delivery" ? "block" : "none";
+      document.getElementById("custAddress").value = p.address || "";
+      document.getElementById("deliveryCost").value = ful === "delivery" && p.deliveryFee ? Number(p.deliveryFee).toFixed(2) : "";
+      document.getElementById("custNotes").value = [p.receiptNo ? "Web " + p.receiptNo : "", p.notes || ""].filter(Boolean).join(" • ");
+      qty = { signature: 0, beef: 0, bundle: 0, cookies: 0 };
+      (p.items || []).forEach(i => {
+        if (i.id && qty[i.id] !== undefined) qty[i.id] += (Number(i.qty || i.q) || 0);
+      });
+      Object.keys(qty).forEach(k => { const el = document.getElementById("qty-" + k); if (el) el.textContent = qty[k]; });
+      updateTotal();
+      document.getElementById("orderForm").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  box.querySelectorAll(".pib-dismiss").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const p = allPendingWebOrders.find(x => x.id === btn.dataset.pid);
+      if (!p) return;
+      const ok = await showConfirm("Dismiss web order?", `${esc(p.receiptNo || "")} from ${esc(p.customerName)} will be removed without affecting inventory.`, true);
+      if (!ok) return;
+      await pendingWebRef.doc(p.id).delete().catch(() => {});
+    });
+  });
+}
+
+function startPendingWebListener() {
+  if (unsubscribePendingWeb) unsubscribePendingWeb();
+  unsubscribePendingWeb = pendingWebRef.orderBy("createdAt", "desc").limit(50).onSnapshot(
+    snap => {
+      allPendingWebOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderPendingWebInbox();
+    },
+    err => {
+      if (err && err.code === "permission-denied") {
+        console.info("pending_web_orders rules not published in Firebase Console yet.");
+      }
+    }
+  );
+}
+
+function stopPendingWebListener() {
+  if (unsubscribePendingWeb) {
+    unsubscribePendingWeb();
+    unsubscribePendingWeb = null;
+  }
+}
 
 function startInventoryListener() {
   if (unsubscribeInventory) unsubscribeInventory();
@@ -6112,10 +6327,12 @@ auth.onAuthStateChanged(user => {
     startOrdersListener();
     startInventoryListener();
     startCatalogListener();
+    startPendingWebListener();
   } else {
     if (inactivityTimer) clearTimeout(inactivityTimer);
     stopOrdersListener();
     stopInventoryListener();
+    stopPendingWebListener();
     if (unsubscribeCatalog) { unsubscribeCatalog(); unsubscribeCatalog = null; }
     mainApp.style.display = "none";
     overlay.style.display = "flex";

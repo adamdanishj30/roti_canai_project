@@ -1,4 +1,35 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: orders/{orderId}
+//   - Family-only customer order records (names, phones, addresses, items, status).
+//
+// Collection: inventory_logs/{logId}
+//   - Family-only stock recounts and production records.
+//
+// Collection: pending_web_orders/{orderId}
+//   - Public storefront submissions awaiting family review.
+//   - Exact fields:
+//       receiptNo: string (3..32)
+//       customerName: string (1..120)
+//       phone: string (0..32)
+//       whatsappId: string (0..64)  [at least one of phone/whatsappId non-empty]
+//       fulfilment: string ('pickup' | 'delivery')
+//       address: string (0..300)
+//       deliveryCarrier: string (0..64)
+//       deliveryFee: int | float (0..5000)
+//       deliveryEstimateText: string (0..160)
+//       items: list (1..20)
+//       total: int | float (0..50000)
+//       notes: string (0..500)
+//       status: string ('pending' on create)
+//       createdAt: timestamp (== request.time on create)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -24,6 +55,40 @@ service cloud.firestore {
         ];
     }
 
+    function isStrLen(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNumRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidPendingWebOrder(data) {
+      let requiredFields = [
+        'receiptNo', 'customerName', 'phone', 'whatsappId',
+        'fulfilment', 'address', 'deliveryCarrier', 'deliveryFee',
+        'deliveryEstimateText', 'items', 'total', 'notes',
+        'status', 'createdAt'
+      ];
+      return data.keys().hasOnly(requiredFields)
+        && data.keys().hasAll(requiredFields)
+        && isStrLen(data.receiptNo, 3, 32)
+        && isStrLen(data.customerName, 1, 120)
+        && isStrLen(data.phone, 0, 32)
+        && isStrLen(data.whatsappId, 0, 64)
+        && (data.phone.size() > 0 || data.whatsappId.size() > 0)
+        && data.fulfilment in ['pickup', 'delivery']
+        && isStrLen(data.address, 0, 300)
+        && isStrLen(data.deliveryCarrier, 0, 64)
+        && isNumRange(data.deliveryFee, 0, 5000)
+        && isStrLen(data.deliveryEstimateText, 0, 160)
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 20
+        && isNumRange(data.total, 0, 50000)
+        && isStrLen(data.notes, 0, 500)
+        && data.status == 'pending'
+        && data.createdAt == request.time;
+    }
+
     // 1. Orders: customer names, phone numbers and addresses.
     match /orders/{orderId} {
       allow read, write: if isFamilyMember();
@@ -34,7 +99,14 @@ service cloud.firestore {
       allow read, write: if isFamilyMember();
     }
 
-    // 3. Everything else is blocked.
+    // 3. Pending web orders: public storefront can only create strictly validated
+    //    pending orders; only family members can read, update, or delete them.
+    match /pending_web_orders/{orderId} {
+      allow create: if isValidPendingWebOrder(request.resource.data);
+      allow read, update, delete: if isFamilyMember();
+    }
+
+    // 4. Everything else is blocked.
     match /{document=**} {
       allow read, write: if false;
     }
