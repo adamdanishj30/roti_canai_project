@@ -429,10 +429,32 @@ textarea{resize:vertical;min-height:50px}
 .inv-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .inv-card-title{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--text)}
 .inv-badge{font-size:11px;font-weight:600;background:var(--surface-2);color:var(--text-mute);padding:3px 8px;border-radius:99px}
-.inv-stock-main{text-align:center;padding:12px 0 16px;border-bottom:1px solid var(--border)}
+.inv-stock-main{text-align:center;padding:12px 10px 16px;border-bottom:1px solid var(--border);border-radius:10px;transition:background .15s}
+.inv-stock-main.deficit{background:color-mix(in srgb,#C0392B 10%,var(--surface));border-color:color-mix(in srgb,#C0392B 30%,var(--border))}
 .inv-stock-val{font-family:'Fraunces',serif;font-size:44px;font-weight:700;line-height:1;color:var(--accent-deep)}
 .inv-stock-val.deficit{color:#C0392B}
 .inv-stock-label{font-size:12px;font-weight:600;color:var(--text-mute);margin-top:4px}
+.inv-stock-label.deficit{color:#C0392B;font-weight:700}
+.inv-status-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.inv-status-pill.ok{background:var(--success-bg);color:var(--success)}
+.inv-status-pill.low{background:color-mix(in srgb,var(--gold) 22%,var(--surface));color:var(--gold-deep)}
+.inv-status-pill.deficit{background:color-mix(in srgb,#C0392B 18%,var(--surface));color:#C0392B}
+.inv-eq-pill{display:inline-block;margin-top:10px;padding:6px 10px;border-radius:8px;background:var(--surface-2);font-size:11.5px;color:var(--text-soft);font-weight:600;max-width:100%}
+.inv-make-now-btn{margin-top:10px;border:none;background:#C0392B;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.inv-make-now-btn:hover{opacity:.92}
+.entry-stock-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-top:14px;cursor:pointer;font-size:12px}
+.entry-stock-strip:hover{border-color:var(--gold)}
+.entry-stock-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.entry-stock-pill{padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.entry-stock-pill.ok{background:var(--success-bg);color:var(--success)}
+.entry-stock-pill.low{background:color-mix(in srgb,var(--gold) 20%,var(--surface));color:var(--gold-deep)}
+.entry-stock-pill.deficit{background:color-mix(in srgb,#C0392B 16%,var(--surface));color:#C0392B}
+.entry-order-impact{margin-top:10px;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;border:1px solid var(--border);background:var(--surface-2);color:var(--text-soft)}
+.entry-order-impact.deficit{background:color-mix(in srgb,#C0392B 10%,var(--surface));border-color:color-mix(in srgb,#C0392B 40%,var(--border));color:#C0392B}
+.entry-order-impact.ok{background:color-mix(in srgb,var(--success) 10%,var(--surface));border-color:color-mix(in srgb,var(--success) 35%,var(--border));color:var(--success)}
+.inv-help-guide{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--text-soft)}
+.inv-help-guide summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;align-items:center;justify-content:space-between}
+.inv-help-guide ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
 .inv-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;text-align:center}
 .inv-metric{display:flex;flex-direction:column;gap:2px}
 .inv-metric .im-label{font-size:11px;font-weight:600;color:var(--text-mute)}
@@ -1041,6 +1063,13 @@ textarea{resize:vertical;min-height:50px}
   <!-- Entry -->
   <section id="entryView" class="active">
     <div class="entry-wrap">
+      <div class="entry-stock-strip" id="entryStockStrip" title="Tap to view Inventory details">
+        <span style="font-weight:700;color:var(--text-soft);">Freezer Stock Left:</span>
+        <div class="entry-stock-pills" id="entryStockPills">
+          <span class="entry-stock-pill ok">Sig: 0</span>
+          <span class="entry-stock-pill ok">Beef: 0</span>
+        </div>
+      </div>
       <form class="card" id="orderForm">
         <!-- Quick-fill from WhatsApp / Website Order -->
         <div class="paste-order-box">
@@ -1111,6 +1140,7 @@ textarea{resize:vertical;min-height:50px}
           </div>
           <span id="totalOut">RM0.00</span>
         </div>
+        <div id="entryOrderImpact" class="entry-order-impact" style="display:none"></div>
         <div id="formError" class="error-text" style="display:none"></div>
         <div class="form-actions"><button type="button" class="btn btn-secondary" id="clearBtn">Clear</button><button type="submit" class="btn btn-primary" id="saveBtn">Save order</button></div>
       </form>
@@ -1234,15 +1264,20 @@ textarea{resize:vertical;min-height:50px}
         <div class="inv-card">
           <div class="inv-card-header">
             <span class="inv-card-title">Frozen Roti Canai (Signature)</span>
-            <span class="inv-badge">5 pcs / pack</span>
+            <span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+              <span class="inv-badge">5 pcs / pack</span>
+              <span class="inv-status-pill ok" id="invSigStatusBadge">Ready</span>
+            </span>
           </div>
-          <div class="inv-stock-main">
+          <div class="inv-stock-main" id="invSigMainBox">
             <div class="inv-stock-val" id="invSigStock">0</div>
-            <div class="inv-stock-label">Available to Sell (After Booked Orders)</div>
+            <div class="inv-stock-label" id="invSigStockLabel">Available to Sell (After Booked Orders)</div>
+            <div class="inv-eq-pill" id="invSigEq">In Freezer: 0 &minus; Booked: 0 = 0</div>
             <div class="inv-sub-meta">
               <span>Booked: <b id="invSigBooked">0</b> (<b id="invSigPacked">0</b> Packed &middot; <b id="invSigNewNeed">0</b> New)</span>
               <span>In Freezer: <b id="invSigPhysical">0</b> (<b id="invSigFree">0</b> Loose)</span>
             </div>
+            <button type="button" class="inv-make-now-btn" id="invSigMakeBtn" style="display:none;">+ Make More</button>
           </div>
           <div class="inv-metrics">
             <div class="inv-metric">
@@ -1264,15 +1299,20 @@ textarea{resize:vertical;min-height:50px}
         <div class="inv-card">
           <div class="inv-card-header">
             <span class="inv-card-title">Frozen Beef Roti Canai</span>
-            <span class="inv-badge">2 pcs / pack</span>
+            <span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+              <span class="inv-badge">2 pcs / pack</span>
+              <span class="inv-status-pill ok" id="invBeefStatusBadge">Ready</span>
+            </span>
           </div>
-          <div class="inv-stock-main">
+          <div class="inv-stock-main" id="invBeefMainBox">
             <div class="inv-stock-val" id="invBeefStock">0</div>
-            <div class="inv-stock-label">Available to Sell (After Booked Orders)</div>
+            <div class="inv-stock-label" id="invBeefStockLabel">Available to Sell (After Booked Orders)</div>
+            <div class="inv-eq-pill" id="invBeefEq">In Freezer: 0 &minus; Booked: 0 = 0</div>
             <div class="inv-sub-meta">
               <span>Booked: <b id="invBeefBooked">0</b> (<b id="invBeefPacked">0</b> Packed &middot; <b id="invBeefNewNeed">0</b> New)</span>
               <span>In Freezer: <b id="invBeefPhysical">0</b> (<b id="invBeefFree">0</b> Loose)</span>
             </div>
+            <button type="button" class="inv-make-now-btn" id="invBeefMakeBtn" style="display:none;">+ Make More</button>
           </div>
           <div class="inv-metrics">
             <div class="inv-metric">
@@ -1290,6 +1330,16 @@ textarea{resize:vertical;min-height:50px}
           </div>
         </div>
       </div>
+
+      <details class="inv-help-guide">
+        <summary><span>❓ How Stock Counts Work (Panduan Kiraan Stok)</span><span style="font-size:11px;color:var(--text-mute);">Tap to view</span></summary>
+        <ul>
+          <li><b>Available to Sell (Big Number):</b> Auto-deducts every <b>New</b> &amp; <b>Packed</b> order immediately. If it shows <b>negative (e.g. -5)</b>, you are short 5 packs and need to cook more.</li>
+          <li><b>Booked Orders:</b> Total packs reserved by active customers (both <b>New</b> orders + <b>Packed</b> bags waiting pickup).</li>
+          <li><b>In Freezer:</b> Physical bags sitting inside the freezer right now (<b>Loose</b> unpacked + <b>Packed</b> waiting pickup). Drops when an order is marked <b>Picked up / Delivered</b>.</li>
+          <li><b>🔄 Lend to Urgent (on Kitchen Packed cards):</b> Takes packed bags from a later customer order and passes them to an earlier urgent order.</li>
+        </ul>
+      </details>
 
       <!-- Recent Inventory Activity -->
       <div class="inv-logs-card">
@@ -2047,6 +2097,7 @@ function updateTotal(){
       noteEl.style.display = "none";
     }
   }
+  renderEntryStockImpact();
 }
 
 function resetOrderForm(){
@@ -4856,36 +4907,121 @@ if (salesCostCard) {
   });
 }
 
+function renderEntryStockStrip(totals) {
+  const pillsEl = document.getElementById("entryStockPills");
+  if (!pillsEl) return;
+  const t = totals || computeInventoryTotals();
+  const fmtPill = (label, a) => {
+    if (a < 0) return `<span class="entry-stock-pill deficit">🚨 ${label}: Short ${Math.abs(a)}</span>`;
+    if (a <= LOW_STOCK_THRESHOLD) return `<span class="entry-stock-pill low">⚠️ ${label}: ${a} left</span>`;
+    return `<span class="entry-stock-pill ok">${label}: ${a} avail</span>`;
+  };
+  pillsEl.innerHTML = fmtPill("Sig", t.signature.available) + fmtPill("Beef", t.beef.available);
+}
+
+function renderEntryStockImpact(totals) {
+  const box = document.getElementById("entryOrderImpact");
+  if (!box) return;
+  const bundleQ = qty.bundle || 0;
+  const addSig = (qty.signature || 0) + bundleQ * 2;
+  const addBeef = (qty.beef || 0) + bundleQ * 6;
+  if (addSig === 0 && addBeef === 0) {
+    box.style.display = "none";
+    return;
+  }
+  const t = totals || computeInventoryTotals();
+  const afterSig = t.signature.available - addSig;
+  const afterBeef = t.beef.available - addBeef;
+  const parts = [];
+  let hasDeficit = false;
+  if (addSig > 0) {
+    if (afterSig < 0) {
+      hasDeficit = true;
+      parts.push(`Signature: ${t.signature.available} − ${addSig} = <b>🚨 Short ${Math.abs(afterSig)} pack${Math.abs(afterSig) > 1 ? "s" : ""}</b> (need to cook)`);
+    } else {
+      parts.push(`Signature: ${t.signature.available} − ${addSig} = <b>${afterSig} left</b>`);
+    }
+  }
+  if (addBeef > 0) {
+    if (afterBeef < 0) {
+      hasDeficit = true;
+      parts.push(`Beef: ${t.beef.available} − ${addBeef} = <b>🚨 Short ${Math.abs(afterBeef)} pack${Math.abs(afterBeef) > 1 ? "s" : ""}</b> (need to cook)`);
+    } else {
+      parts.push(`Beef: ${t.beef.available} − ${addBeef} = <b>${afterBeef} left</b>`);
+    }
+  }
+  box.className = "entry-order-impact " + (hasDeficit ? "deficit" : "ok");
+  box.innerHTML = `${hasDeficit ? "⚠️" : "✅"} After saving this order → ${parts.join(" &bull; ")}`;
+  box.style.display = "block";
+}
+
+const entryStripEl = document.getElementById("entryStockStrip");
+if (entryStripEl) {
+  entryStripEl.addEventListener("click", () => {
+    switchTab("inventory");
+    setInvSubTab("stock");
+    renderInventory();
+  });
+}
+
+function renderProductInventoryCard(prefix, prod, d) {
+  const stockEl = document.getElementById(`inv${prefix}Stock`);
+  if (!stockEl) return;
+  const mainBox = document.getElementById(`inv${prefix}MainBox`);
+  const labelEl = document.getElementById(`inv${prefix}StockLabel`);
+  const badgeEl = document.getElementById(`inv${prefix}StatusBadge`);
+  const eqEl = document.getElementById(`inv${prefix}Eq`);
+  const makeBtn = document.getElementById(`inv${prefix}MakeBtn`);
+
+  const a = d.available;
+  const isDeficit = a < 0;
+  const isLow = a >= 0 && a <= LOW_STOCK_THRESHOLD;
+
+  stockEl.textContent = a;
+  stockEl.classList.toggle("deficit", isDeficit);
+  if (mainBox) mainBox.classList.toggle("deficit", isDeficit);
+  if (labelEl) {
+    labelEl.classList.toggle("deficit", isDeficit);
+    labelEl.textContent = isDeficit
+      ? `SHORTAGE — Need to make ${Math.abs(a)} more pack${Math.abs(a) > 1 ? "s" : ""}!`
+      : "Available to Sell (After Booked Orders)";
+  }
+  if (badgeEl) {
+    badgeEl.className = "inv-status-pill " + (isDeficit ? "deficit" : (isLow ? "low" : "ok"));
+    badgeEl.textContent = isDeficit
+      ? `🚨 Short ${Math.abs(a)}`
+      : (a === 0 ? "⚠️ Fully Booked (0)" : (isLow ? `⚠️ Low (${a} left)` : `✅ ${a} spare`));
+  }
+  if (eqEl) {
+    eqEl.textContent = `In Freezer: ${d.physicalInFreezer} − Booked: ${d.booked} = ${a}${isDeficit ? ` (Need ${Math.abs(a)})` : ""}`;
+  }
+  if (makeBtn) {
+    if (isDeficit) {
+      const need = Math.abs(a);
+      makeBtn.style.display = "inline-flex";
+      makeBtn.textContent = `+ Make ${need} Pack${need > 1 ? "s" : ""} Now`;
+      makeBtn.onclick = () => openInvSheet("production", prod, need);
+    } else {
+      makeBtn.style.display = "none";
+    }
+  }
+
+  document.getElementById(`inv${prefix}Booked`).textContent = d.booked;
+  document.getElementById(`inv${prefix}Packed`).textContent = d.packedReserved;
+  document.getElementById(`inv${prefix}NewNeed`).textContent = d.newDemand;
+  document.getElementById(`inv${prefix}Physical`).textContent = d.physicalInFreezer;
+  document.getElementById(`inv${prefix}Free`).textContent = d.freeStock;
+  document.getElementById(`inv${prefix}Made`).textContent = d.made;
+  document.getElementById(`inv${prefix}Sold`).textContent = d.sold;
+  document.getElementById(`inv${prefix}Guest`).textContent = d.guest;
+}
+
 function renderInventory() {
   const totals = computeInventoryTotals();
-
-  const sigStockEl = document.getElementById("invSigStock");
-  if (sigStockEl) {
-    sigStockEl.textContent = totals.signature.available;
-    sigStockEl.classList.toggle("deficit", totals.signature.available < 0);
-    document.getElementById("invSigBooked").textContent = totals.signature.booked;
-    document.getElementById("invSigPacked").textContent = totals.signature.packedReserved;
-    document.getElementById("invSigNewNeed").textContent = totals.signature.newDemand;
-    document.getElementById("invSigPhysical").textContent = totals.signature.physicalInFreezer;
-    document.getElementById("invSigFree").textContent = totals.signature.freeStock;
-    document.getElementById("invSigMade").textContent = totals.signature.made;
-    document.getElementById("invSigSold").textContent = totals.signature.sold;
-    document.getElementById("invSigGuest").textContent = totals.signature.guest;
-  }
-
-  const beefStockEl = document.getElementById("invBeefStock");
-  if (beefStockEl) {
-    beefStockEl.textContent = totals.beef.available;
-    beefStockEl.classList.toggle("deficit", totals.beef.available < 0);
-    document.getElementById("invBeefBooked").textContent = totals.beef.booked;
-    document.getElementById("invBeefPacked").textContent = totals.beef.packedReserved;
-    document.getElementById("invBeefNewNeed").textContent = totals.beef.newDemand;
-    document.getElementById("invBeefPhysical").textContent = totals.beef.physicalInFreezer;
-    document.getElementById("invBeefFree").textContent = totals.beef.freeStock;
-    document.getElementById("invBeefMade").textContent = totals.beef.made;
-    document.getElementById("invBeefSold").textContent = totals.beef.sold;
-    document.getElementById("invBeefGuest").textContent = totals.beef.guest;
-  }
+  renderProductInventoryCard("Sig", "signature", totals.signature);
+  renderProductInventoryCard("Beef", "beef", totals.beef);
+  renderEntryStockStrip(totals);
+  renderEntryStockImpact(totals);
 
   // Render stock activity logs (excluding expenses & catalog doc)
   const stockLogs = allInvLogs.filter(l => l.id !== "_ingredient_catalog" && l.type !== "ingredient_catalog" && l.type !== "expense");
@@ -5002,8 +5138,15 @@ function updateRecountDiff() {
   }
 }
 
-function openInvSheet(mode) {
+function openInvSheet(mode, presetProd, presetQty) {
   currentInvMode = mode;
+  if (presetProd) {
+    document.querySelectorAll('input[name="invProduct"]').forEach(r => {
+      r.checked = r.value === presetProd;
+      const lbl = r.closest("label");
+      if (lbl) lbl.classList.toggle("checked", r.checked);
+    });
+  }
   const sheet = document.getElementById("inventorySheet");
   const title = document.getElementById("invSheetTitle");
   const sub = document.getElementById("invSheetSubtitle");
@@ -5023,7 +5166,7 @@ function openInvSheet(mode) {
     qtyField.style.display = "block";
     recountField.style.display = "none";
     qtyLabel.textContent = "Number of Packs Made";
-    qtyInp.value = 10;
+    qtyInp.value = presetQty && presetQty > 0 ? presetQty : 10;
     noteInp.placeholder = "e.g. Morning batch / 50 pcs";
     saveBtn.textContent = "Save Production Batch";
   } else if (mode === "guest") {
