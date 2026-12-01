@@ -1949,30 +1949,18 @@ function renderEst(){
           </div>
         `;
 
-        const lq=getLalaQuoteInfo(dlv);
-        const lalaLive=dlv.liveQuote&&dlv.liveQuote.source==='delyva'&&!dlv.liveQuote.isEstimate;
-        const lalaCardHtml=`
-          <div class="del-card ${sel==='lalamove'?'active':''}" onclick="setCarrier('lalamove')">
-            <div class="del-card-top">
-              <div class="del-card-label">
-                <input type="radio" name="carrier_rad" ${sel==='lalamove'?'checked':''} onclick="event.stopPropagation();setCarrier('lalamove')">
-                <span class="del-card-name">🚚 ${tr('optLala_title')}</span>
-              </div>
-              <div class="del-card-price" style="font-size:13px;font-weight:700;color:var(--or2)">${lq.label}</div>
-            </div>
-            <div class="del-card-meta">
-              <span class="del-badge del-badge-fast">${lalaLive?tr('badgeLalaLive'):tr('badgeLalaEst')}</span>
-              <span class="del-badge del-badge-surge">${lq.vehicle==='Car'?'🚗 Car':'🏍️ Motor'} · ${dlv.km.toFixed(1)} km</span>
-            </div>
-            <div class="del-card-desc">${tr('optLala_desc')}</div>
-          </div>
-        `;
+        const showLalaLive=!!(dlv.liveQuote&&dlv.liveQuote.source==='delyva'&&!dlv.liveQuote.isEstimate&&dlv.liveQuote.lalamove);
+        if(!showLalaLive&&sel==='lalamove'){
+          dlv.selectedCarrier='our';
+          dlv.total=isFree?0:ourFare;
+        }
+        const activeSel=dlv.selectedCarrier||'our';
 
         comp.innerHTML=`
-          <div class="del-card ${sel==='our'?'active':''}" onclick="setCarrier('our')">
+          <div class="del-card ${activeSel==='our'?'active':''}" onclick="setCarrier('our')">
             <div class="del-card-top">
               <div class="del-card-label">
-                <input type="radio" name="carrier_rad" ${sel==='our'?'checked':''} onclick="event.stopPropagation();setCarrier('our')">
+                <input type="radio" name="carrier_rad" ${activeSel==='our'?'checked':''} onclick="event.stopPropagation();setCarrier('our')">
                 <span class="del-card-name">🛵 ${tr('optA_title')}</span>
               </div>
               <div class="del-card-price">${isFree?tr('eFree'):money(ourFare)}</div>
@@ -1984,8 +1972,6 @@ function renderEst(){
             </div>
             <div class="del-card-desc">${tr('optA_desc')}</div>
           </div>
-
-          ${lalaCardHtml}
 
           ${grabCardHtml}
 
