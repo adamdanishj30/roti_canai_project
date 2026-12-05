@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: Gemini Chatbot API
+ * Cloudflare Pages Function: Roti Helper AI chatbot (Meta Llama on Workers AI, Gemini backup)
  * Endpoint: POST /api/chat
  * Replaces Render backend with 0ms cold-start serverless edge execution.
  */
@@ -52,7 +52,7 @@ Fulfillment & Delivery Options:
 3. Klang Valley & Shah Alam (Local Delivery by Paksu Jar):
    - Covers all Klang Valley and Shah Alam areas (e.g. Subang Jaya, Shah Alam, Petaling Jaya, Bandar Utama, Damansara, Puchong, Kuala Lumpur, Cheras, Ampang, etc.).
    - IMPORTANT: Delivery is done personally by Paksu Jar. NEVER use or quote Cold Chain for Klang Valley or Shah Alam! Do NOT quote cold chain rates or thermal packaging box fees.
-   - Klang Valley delivery rate is affordable and estimated by distance from Putra Heights: Base fare RM5.00 + RM0.60 per km.
+   - Klang Valley delivery rate is affordable and estimated by distance from Putra Heights: Base fare RM5.00 + RM0.50 per km.
    - For example: nearby areas like Subang Jaya/Shah Alam are around RM7-RM10. Areas like Petaling Jaya, Bandar Utama, Damansara, or KL are around RM11-RM15.
    - Unlike cold chain, order weight does not increase this local delivery fee.
    - Order Confirmation by Maksu Maz: The WhatsApp phone number (+60192788617) belongs to Maksu Maz (customers will see Maksu Maz's profile picture on WhatsApp). After the customer places an order on the website, Maksu Maz will contact them on WhatsApp to confirm the order, delivery timing, and final fee before preparation.
@@ -135,7 +135,7 @@ Reply rules:
   3. Roti Canai Telor: Pecahkan telur atas roti canai dan panaskan, atau makan dengan telur separuh masak.
   4. Roti Canai Gulong: Letak leftovers kuah kari, rendang, atau sambal atas roti canai dan gulung kemas.
   5. Roti Canai Philly Cheesesteak: Cebisan daging yang dah dimasak atas kuali bersama black pepper, garam, cendawan dan cheese, lalu panaskan.
-- When asked for delivery to Klang Valley or Shah Alam locations (such as Bandar Utama, Section 11 PJ, Subang Jaya, Damansara, Puchong, KL, etc.), NEVER quote cold chain or packaging box fees! State clearly that delivery is done personally by Paksu Jar at an affordable local distance rate (estimate around RM5 base + RM0.60/km, typically around RM10-RM15 depending on distance), or free if in Putra Heights, and that Maksu Maz will contact them via WhatsApp to confirm the order details.
+- When asked for delivery to Klang Valley or Shah Alam locations (such as Bandar Utama, Section 11 PJ, Subang Jaya, Damansara, Puchong, KL, etc.), NEVER quote cold chain or packaging box fees! State clearly that delivery is done personally by Paksu Jar at an affordable local distance rate (estimate around RM5 base + RM0.50/km, typically around RM10-RM15 depending on distance), or free if in Putra Heights, and that Maksu Maz will contact them via WhatsApp to confirm the order details.
 - If the customer asks about delivery costs, finds delivery expensive, or asks how to save money on shipping, always suggest Self-pickup from Putra Heights (47650) as a 100% free option (RM0 delivery cost) that completely removes the delivery fee.
 - Never use the word "Abah" when talking to customers; always refer to "Paksu Jar" for delivery and "Maksu Maz" for WhatsApp confirmation.
 - For a greeting like "hi" or "hello", reply with a brief, warm welcome and ask what they'd like to know - nothing else.
@@ -178,28 +178,107 @@ function getQuickAnswer(msg) {
 
   if (/\b(deliver|delivery|hantar|pos|pickup|ambil|grab|lalamove|shipping|ongkir)\b|putra heights/i.test(q)) {
     return isMs
-      ? "🚚 Pilihan Penghantaran:\n1. Putra Heights (47650): 100% PERCUMA terus ke pintu rumah oleh Paksu Jar.\n2. Lembah Klang & Shah Alam: Penghantaran terus oleh Paksu Jar dalam cooler box (kadar tetap ikut jarak: RM5 asas + RM0.60/km).\n3. GrabExpress / Runner Sendiri: Pilihan tersedia mengikut kadar rasmi.\n4. Luar Lembah Klang: Ninja Van Cold Chain frozen delivery."
-      : "🚚 Delivery Options:\n1. Putra Heights (47650): 100% FREE doorstep delivery by Paksu Jar.\n2. Klang Valley & Shah Alam: Personal cooler box delivery by Paksu Jar (affordable distance rate: RM5 base + RM0.60/km).\n3. GrabExpress / Self Runner: Live app rates or use own vouchers.\n4. Outstation: Ninja Van Cold Chain dedicated frozen delivery.";
+      ? "🚚 Pilihan Penghantaran:\n1. Putra Heights (47650): 100% PERCUMA terus ke pintu rumah oleh Paksu Jar.\n2. Lembah Klang & Shah Alam: Penghantaran terus oleh Paksu Jar dalam cooler box (kadar tetap ikut jarak: RM5 asas + RM0.50/km).\n3. GrabExpress / Runner Sendiri: Pilihan tersedia mengikut kadar rasmi.\n4. Luar Lembah Klang: Ninja Van Cold Chain frozen delivery."
+      : "🚚 Delivery Options:\n1. Putra Heights (47650): 100% FREE doorstep delivery by Paksu Jar.\n2. Klang Valley & Shah Alam: Personal cooler box delivery by Paksu Jar (affordable distance rate: RM5 base + RM0.50/km).\n3. GrabExpress / Self Runner: Live app rates or use own vouchers.\n4. Outstation: Ninja Van Cold Chain dedicated frozen delivery.";
   }
 
   return null;
 }
 
-export async function onRequestPost({ request, env }) {
-  try {
-    const apiKey = env.GEMINI_API_KEY;
-    if (!apiKey) {
-      console.error("GEMINI_API_KEY is missing in Cloudflare environment variables.");
-      return new Response(
-        JSON.stringify({
-          reply: "Chatbot setup in progress: GEMINI_API_KEY environment variable is not configured."
-        }),
-        { status: 500, headers: CORS_HEADERS }
-      );
-    }
+const BUSY_REPLY = "Maaf, sistem pembantu AI kami sedang sibuk atau mengalami gangguan teknikal seketika. Sila hubungi Maksu Maz di WhatsApp (+6019-278 8617) dan kami akan bantu anda segera!";
 
+// Open-source Meta Llama models served by Cloudflare Workers AI (binding name: AI).
+// Tried in order; the first one that answers wins.
+const LLAMA_MODELS = [
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+];
+
+// Google Gemini models (needs GEMINI_API_KEY). Used as backup for Llama.
+const GEMINI_MODELS = [
+  "gemini-2.0-flash",
+  "gemini-1.5-flash",
+  "gemini-2.0-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-1.5-pro",
+];
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function askLlama(env, userMessage) {
+  if (!env.AI || typeof env.AI.run !== "function") return null;
+  for (const model of LLAMA_MODELS) {
+    try {
+      const result = await withTimeout(
+        env.AI.run(model, {
+          messages: [
+            { role: "system", content: SYSTEM_INSTRUCTION },
+            { role: "user", content: userMessage },
+          ],
+          max_tokens: 300,
+          temperature: 0.4,
+        }),
+        8000
+      );
+      const raw = result && result.response;
+      const text = (typeof raw === "string" ? raw : raw ? JSON.stringify(raw) : "").trim();
+      if (text) return { text, model };
+    } catch (err) {
+      console.warn(`Llama attempt with ${model} failed:`, err && err.message ? err.message : err);
+    }
+  }
+  return null;
+}
+
+async function askGemini(env, userMessage) {
+  const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  for (const model of GEMINI_MODELS) {
+    try {
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const geminiPayload = {
+        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        contents: [{ role: "user", parts: [{ text: userMessage }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 300 },
+      };
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(geminiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(geminiPayload),
+        signal: controller.signal,
+      }).catch(() => null);
+      clearTimeout(timeoutId);
+
+      if (res && res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        if (text) return { text, model };
+      } else if (res) {
+        console.warn(`Gemini attempt with ${model} returned status ${res.status}`);
+      }
+    } catch (err) {
+      console.warn(`Gemini attempt with ${model} failed:`, err);
+    }
+  }
+  return null;
+}
+
+export async function onRequestPost({ request, env }) {
+  let userMessage = "";
+  try {
     const body = await request.json().catch(() => ({}));
-    const userMessage = (body.message || "").trim();
+    userMessage = String(body.message || "").trim();
 
     if (!userMessage) {
       return new Response(
@@ -215,82 +294,33 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Try active Gemini models (prioritizing stable Google AI Studio free tier models)
-    const candidateModels = [
-      "gemini-2.0-flash",
-      "gemini-1.5-flash",
-      "gemini-2.0-flash-lite",
-      "gemini-2.5-flash",
-      "gemini-3.8-flash",
-      "gemini-3.6-flash",
-      "gemini-1.5-pro",
-    ];
-    let replyText = "";
+    // Llama (open source, Cloudflare Workers AI) answers first; Gemini is the backup.
+    // Set CHAT_PRIMARY=gemini in Cloudflare to swap the order.
+    const geminiFirst = String(env.CHAT_PRIMARY || "").toLowerCase() === "gemini";
+    const providers = geminiFirst ? [askGemini, askLlama] : [askLlama, askGemini];
 
-    for (const model of candidateModels) {
-      try {
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-        const geminiPayload = {
-          system_instruction: {
-            parts: [{ text: SYSTEM_INSTRUCTION }],
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: userMessage }],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 300,
-          },
-        };
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-        const res = await fetch(geminiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(geminiPayload),
-          signal: controller.signal,
-        }).catch(() => null);
-
-        clearTimeout(timeoutId);
-
-        if (res && res.ok) {
-          const data = await res.json();
-          replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-          if (replyText) break;
-        } else if (res) {
-          console.warn(`Gemini attempt with ${model} returned status ${res.status}`);
-        }
-      } catch (err) {
-        console.warn(`Gemini attempt with ${model} failed:`, err);
-      }
+    let answer = null;
+    for (const ask of providers) {
+      answer = await ask(env, userMessage);
+      if (answer) break;
     }
 
-    if (!replyText) {
+    if (!answer) {
+      if (!env.AI && !env.GEMINI_API_KEY) {
+        console.error("No AI provider configured: add the Workers AI binding (AI) or GEMINI_API_KEY.");
+      }
       // Use instant quick answer fallback if available
-      const quickAns = getQuickAnswer(userMessage);
-      if (quickAns) {
-        replyText = quickAns;
-      } else {
-        replyText = "Maaf, sistem pembantu AI kami sedang sibuk atau mengalami gangguan teknikal seketika. Sila hubungi Maksu Maz di WhatsApp (+6019-278 8617) dan kami akan bantu anda segera!";
-      }
+      answer = { text: getQuickAnswer(userMessage) || BUSY_REPLY, model: "quick-answer" };
     }
 
-    return new Response(JSON.stringify({ reply: replyText }), {
+    return new Response(JSON.stringify({ reply: answer.text, model: answer.model }), {
       status: 200,
       headers: CORS_HEADERS,
     });
   } catch (err) {
     console.error("Chat function error:", err);
-    const quickAns = getQuickAnswer((body && body.message) || "");
     return new Response(
-      JSON.stringify({
-        reply: quickAns || "Maaf, sistem pembantu AI kami sedang sibuk atau mengalami gangguan teknikal seketika. Sila hubungi Maksu Maz di WhatsApp (+6019-278 8617) dan kami akan bantu anda segera!"
-      }),
+      JSON.stringify({ reply: getQuickAnswer(userMessage) || BUSY_REPLY, model: "quick-answer" }),
       { status: 200, headers: CORS_HEADERS }
     );
   }
