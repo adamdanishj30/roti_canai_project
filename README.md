@@ -35,12 +35,10 @@ This repository powers the complete digital operations of **Jar & Maz Homemade**
 
 ### 🤖 2. Roti Helper AI Chatbot (`/api/chat`)
 - **Serverless Edge Execution**: Runs on Cloudflare Pages Functions with 0ms cold-start latency.
-- **Model Redundancy**: Multi-tier cascade through active Google Gemini models:
-  - `gemini-3.6-flash`
-  - `gemini-3.8-flash`
-  - `gemini-3.7-flash`
-  - `gemini-3.5-flash`
-  - `gemini-2.5-pro`
+- **Open-source Llama first**: answers come from Meta Llama models running on Cloudflare Workers AI:
+  - `@cf/meta/llama-4-scout-17b-16e-instruct`
+  - `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+- **Gemini backup**: if Llama is unavailable or over its free daily allowance, the chatbot falls back to Google Gemini (`GEMINI_API_KEY`). Set `CHAT_PRIMARY=gemini` to swap the order.
 - **Instant Client-Side Fallback Engine**: If the Gemini API is temporarily offline, rate-limited, or unreachable, the frontend automatically intercepts queries and answers FAQs (pricing, cooking, delivery, recipes) locally without dead ends.
 
 ### 📋 3. Kitchen & Order Dashboard (`orders.html`)
@@ -92,7 +90,9 @@ Set the following in your **Cloudflare Dashboard > Pages > Settings > Environmen
 
 | Variable | Description | Required |
 | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | Google AI Studio Gemini API Key | **Yes** (for AI chatbot) |
+| `AI` (Workers AI binding, not a variable) | Settings > Bindings > Add > Workers AI, variable name `AI`. Runs the Llama models. | **Yes** (for Llama) |
+| `GEMINI_API_KEY` | Google AI Studio Gemini API Key, used as backup | Recommended |
+| `CHAT_PRIMARY` | Set to `gemini` to make Gemini answer first | Optional |
 
 ### Alternative FastAPI Deployment (`deploy/backend`)
 
