@@ -36,8 +36,9 @@ This repository powers the complete digital operations of **Jar & Maz Homemade**
 ### 🤖 2. Roti Helper AI Chatbot (`/api/chat`)
 - **Serverless Edge Execution**: Runs on Cloudflare Pages Functions with 0ms cold-start latency.
 - **Open-source Llama first**: answers come from Meta Llama models running on Cloudflare Workers AI:
-  - `@cf/meta/llama-4-scout-17b-16e-instruct`
-  - `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+  - `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (main)
+  - `@cf/meta/llama-4-scout-17b-16e-instruct` (second try)
+- **Remembers the conversation**: the website sends the last few messages, so follow-ups like "what about Shah Alam?" work.
 - **Gemini backup**: if Llama is unavailable or over its free daily allowance, the chatbot falls back to Google Gemini (`GEMINI_API_KEY`). Set `CHAT_PRIMARY=gemini` to swap the order.
 - **Instant Client-Side Fallback Engine**: If the Gemini API is temporarily offline, rate-limited, or unreachable, the frontend automatically intercepts queries and answers FAQs (pricing, cooking, delivery, recipes) locally without dead ends.
 

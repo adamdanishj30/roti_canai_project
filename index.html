@@ -1378,7 +1378,7 @@ function getLocalAnswer(text){
   }
   return null;
 }
-let isAskingAI=false;
+let isAskingAI=false;const chatHistory=[];
 async function askAI(t){
   if(!t||isAskingAI)return;
   isAskingAI=true;
@@ -1389,7 +1389,7 @@ async function askAI(t){
   const c=new AbortController();
   const abortTimer=setTimeout(()=>c.abort(),90000);
   try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t}),signal:c.signal});
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,history:chatHistory.slice(-6),lang:lang}),signal:c.signal});
     clearTimeout(abortTimer);
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
@@ -1399,6 +1399,7 @@ async function askAI(t){
       if(ans){say(ans);return;}
     }
     say(j.reply||tr('chNo'));
+    if(j.reply){chatHistory.push({role:'user',text:t},{role:'assistant',text:j.reply});if(chatHistory.length>12)chatHistory.splice(0,chatHistory.length-12);}
   }catch(x){
     clearTimeout(abortTimer);
     l.remove();
