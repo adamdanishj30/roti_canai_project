@@ -332,7 +332,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (isInjectionAttempt(userMessage)) {
-      return new Response(JSON.stringify({ reply: refusal(userMessage, lang), model: "guard" }), {
+      return new Response(JSON.stringify({ reply: refusal(userMessage, lang) }), {
         status: 200,
         headers: corsHeaders(request),
       });
