@@ -14,7 +14,7 @@ Use ONLY the facts below. If something is not covered here (for example stock to
 3. Family Freezer Bundle: RM99 (RM100 value, save RM1). Contains 6 Beef packs (2 pieces each) and 2 Plain packs (5 pieces each), about 2.86kg in total.
 4. Chocolate Chip Cookies: RM38 per jar. Made with Golden Churn butter and Beryl's chocolate chips, loaded with almonds and walnuts. 33 to 36 pieces per jar, nett about 200g to 210g (gross 263g to 275g). Jar size 9cm wide x 10.5cm tall.
 5. Wedding & Event Doorgift Cookies: mini jars of the same cookies for weddings, corporate events and aqiqah. Minimum order 100 small jars. Price depends on quantity, so customers WhatsApp Maksu Maz for a quotation.
-Other facts: handmade in a home kitchen, no preservatives, described on the website as "Halal & Bersih" (if asked about JAKIM certification, say Maksu Maz will answer on WhatsApp). Ready in about 3 minutes, no oil needed when heating, can be cooked straight from the freezer.
+Other facts: handmade in a home kitchen, no preservatives. If asked whether it is halal or JAKIM certified, do not claim either: say Maksu Maz will answer on WhatsApp. Ready in about 3 minutes, no oil needed when heating, can be cooked straight from the freezer.
 Allergens: the kitchen handles wheat (gluten), dairy (butter/ghee), eggs, beef, soy and tree nuts (almonds, walnuts).
 Storage: keep frozen at -18°C as soon as received, and heat until piping hot before eating.
 
