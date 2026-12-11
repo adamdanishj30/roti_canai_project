@@ -246,7 +246,7 @@ async function askLlama(env, userMessage, history, systemPrompt) {
             ...history.map((h) => ({ role: h.role, content: h.text })),
             { role: "user", content: userMessage },
           ],
-          max_tokens: 300,
+          max_tokens: 600,
           temperature: 0.4,
         }),
         8000
@@ -273,7 +273,13 @@ async function askGemini(env, userMessage, history, systemPrompt) {
           ...history.map((h) => ({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: h.text }] })),
           { role: "user", parts: [{ text: userMessage }] },
         ],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 300 },
+        generationConfig: {
+          temperature: 0.4,
+          // Newer Gemini models "think" before answering and that thinking counts against
+          // this limit, which cut replies off mid-sentence. Give room and switch thinking off where allowed.
+          maxOutputTokens: 1024,
+          ...(/gemini-2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
       };
 
       const controller = new AbortController();
@@ -288,7 +294,17 @@ async function askGemini(env, userMessage, history, systemPrompt) {
 
       if (res && res.ok) {
         const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        const cand = data?.candidates?.[0];
+        let text = (cand?.content?.parts || [])
+          .filter((part) => part && typeof part.text === "string" && !part.thought)
+          .map((part) => part.text)
+          .join("")
+          .trim();
+        // If it still ran out of room, end on the last full sentence instead of mid-word.
+        if (text && cand?.finishReason === "MAX_TOKENS") {
+          const cut = Math.max(text.lastIndexOf(". "), text.lastIndexOf("! "), text.lastIndexOf("? "), text.lastIndexOf("\n"));
+          text = cut > 40 ? text.slice(0, cut + 1).trim() : "";
+        }
         if (text) return { text, model };
       } else if (res) {
         console.warn(`Gemini attempt with ${model} returned status ${res.status}`);
